@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>동해안 스마트 해양 레저 & 트래킹 프리미엄 포털</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #050814;
+            color: #f1f5f9;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050814;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        .glow-active {
+            box-shadow: 0 0 22px rgba(14, 165, 233, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden pb-12">
+
+    <!-- 상단 포털 제어 헤더 -->
+    <header class="border-b border-slate-800 bg-slate-950/90 backdrop-blur-md sticky top-0 z-50 px-4 py-3 sm:px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <!-- 메인 타이틀 -->
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-sky-500/10 text-sky-400 rounded-2xl border border-sky-500/20">
+                    <i data-lucide="waves" class="w-6 h-6 animate-pulse text-sky-400"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-black tracking-tight bg-gradient-to-r from-sky-400 via-sky-300 to-emerald-400 bg-clip-text text-transparent">
+                        동해안 스마트 해양 레저 & 트래킹 프리미엄 포털
+                    </h1>
+                    <p class="text-xs text-slate-400 font-semibold">동해·삼척·정동진 7대 명품 테마 140개 맞춤 스팟 시뮬레이터</p>
+                </div>
+            </div>
+
+            <!-- 글로벌 조건 제어판 -->
+            <div class="flex flex-wrap items-center gap-3 bg-slate-900/60 p-2 rounded-2xl border border-slate-800">
+                <!-- 권역 -->
+                <div class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-950/80 rounded-xl border border-slate-800">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-rose-400"></i>
+                    <select id="global-region" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer" onchange="updateSimulation()">
+                        <option value="jeongdongjin" class="bg-slate-950 text-white" selected>강릉 & 정동진 권역</option>
+                        <option value="donghae" class="bg-slate-950 text-white">동해 중부 해안선</option>
+                        <option value="samcheok" class="bg-slate-950 text-white">삼척 남부 레저 벨트</option>
+                    </select>
+                </div>
+
+                <!-- 일자 -->
+                <div class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-950/80 rounded-xl border border-slate-800">
+                    <i data-lucide="calendar" class="w-4 h-4 text-emerald-400"></i>
+                    <input type="date" id="global-date" value="2026-07-25" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer" onchange="updateSimulation()">
+                </div>
+
+                <!-- 시간대 -->
+                <div class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-950/80 rounded-xl border border-slate-800">
+                    <i data-lucide="clock" class="w-4 h-4 text-sky-400"></i>
+                    <select id="global-time" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer" onchange="updateSimulation()">
+                        <option value="0" class="bg-slate-950">02:00 (새벽)</option>
+                        <option value="1" class="bg-slate-950">04:00 (새벽)</option>
+                        <option value="2" class="bg-slate-950">06:00 (아침 일출)</option>
+                        <option value="3" class="bg-slate-950">08:00 (오전)</option>
+                        <option value="4" class="bg-slate-950">10:00 (오전)</option>
+                        <option value="5" class="bg-slate-950" selected>12:00 (낮)</option>
+                        <option value="6" class="bg-slate-950">14:00 (오후)</option>
+                        <option value="7" class="bg-slate-950">16:00 (오후)</option>
+                        <option value="8" class="bg-slate-950">18:00 (저녁 일몰)</option>
+                        <option value="9" class="bg-slate-950">20:00 (밤)</option>
+                        <option value="10" class="bg-slate-950">22:00 (밤)</option>
+                        <option value="11" class="bg-slate-950">24:00 (심야)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 대시보드 구조 -->
+    <main class="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        <!-- 왼쪽 사이드바 (KTX-레저 지역 지도, 안전 지수) -->
+        <section class="lg:col-span-1 flex flex-col gap-6">
+            
+            <!-- KTX-레저 지역 지도 카드 -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-3xl p-5 backdrop-blur-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="map" class="w-5 h-5 text-sky-400"></i>
+                        <h2 class="text-sm font-bold text-slate-200">KTX-레저 지역 지도</h2>
+                    </div>
+                    <span class="text-[10px] bg-sky-500/10 text-sky-400 px-2 py-0.5 rounded-full border border-sky-500/20 font-bold">실시간 변동</span>
+                </div>
+
+                <!-- SVG 맵 연결 지점 -->
+                <div class="relative bg-slate-900/30 rounded-2xl p-4 border border-slate-800/80 flex flex-col items-center justify-center overflow-hidden">
+                    <svg id="eastcoast-svg-map" class="w-full max-w-[230px] h-[350px]" viewBox="0 0 200 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="ocean-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#03183a"/>
+                                <stop offset="100%" stop-color="#01071c"/>
+                            </linearGradient>
+                            <linearGradient id="land-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#111827"/>
+                                <stop offset="100%" stop-color="#070a14"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- 해안 구역 구분선 -->
+                        <path d="M 125,0 C 135,50 115,100 140,150 C 130,200 150,250 145,320 L 200,320 L 200,0 Z" fill="url(#ocean-grad)" opacity="0.95"/>
+                        <path d="M 0,0 L 125,0 C 135,50 115,100 140,150 C 130,200 150,250 145,320 L 0,320 Z" fill="url(#land-grad)" stroke="#1e293b" stroke-width="1"/>
+
+                        <text x="150" y="30" fill="#1e40af" font-size="7" font-weight="black" letter-spacing="1">EAST SEA</text>
+
+                        <!-- 백두대간 음영산맥 -->
+                        <path d="M 25,10 L 40,35 L 20,65 L 45,95 L 25,130 L 50,165 L 30,205 L 55,245 L 30,305" stroke="#1f2937" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+
+                        <!-- KTX 영동선/동해선 철로 -->
+                        <path d="M 15,120 Q 80,135 120,80 T 136,185" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.7"/>
+                        <text x="45" y="112" fill="#ef4444" font-size="5" font-weight="bold" opacity="0.7">KTX 노선</text>
+
+                        <!-- KTX 정밀 역 이름 및 노드 가시화 -->
+                        <!-- 강릉역 (북측 육지) -->
+                        <g class="cursor-pointer" onclick="selectRegion('jeongdongjin')">
+                            <circle cx="115" cy="45" r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+                            <text x="58" y="48" fill="#ffffff" font-size="8" font-weight="extrabold" filter="drop-shadow(1px 1px 1px rgba(0,0,0,0.8))">KTX 강릉역</text>
+                        </g>
+
+                        <!-- 정동진역 (영동선 동단) -->
+                        <g class="cursor-pointer" onclick="selectRegion('jeongdongjin')">
+                            <circle cx="120" cy="80" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+                            <text x="60" y="83" fill="#38bdf8" font-size="8" font-weight="extrabold" filter="drop-shadow(1px 1px 1px rgba(0,0,0,0.8))">KTX 정동진역</text>
+                        </g>
+
+                        <!-- 동해역 (중부 연안) -->
+                        <g class="cursor-pointer" onclick="selectRegion('donghae')">
+                            <circle cx="134" cy="155" r="5" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/>
+                            <text x="78" y="158" fill="#2dd4bf" font-size="8" font-weight="extrabold" filter="drop-shadow(1px 1px 1px rgba(0,0,0,0.8))">KTX 동해역</text>
+                        </g>
+
+                        <!-- 삼척역 (남부 연안) -->
+                        <g class="cursor-pointer" onclick="selectRegion('samcheok')">
+                            <circle cx="136" cy="225" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+                            <text x="80" y="228" fill="#34d399" font-size="8" font-weight="extrabold" filter="drop-shadow(1px 1px 1px rgba(0,0,0,0.8))">KTX 삼척역</text>
+                        </g>
+
+                        <!-- ★ 드롭다운 선택 시 실시간 이동하는 핑(Ping) 핫스팟 마커 ★ -->
+                        <g id="dynamic-marker-group">
+                            <!-- 바깥쪽 파동 고리 -->
+                            <circle id="map-target-ring" cx="120" cy="80" r="14" fill="#0ea5e9" fill-opacity="0.3" class="transition-all duration-500 ease-out"/>
+                            <!-- 중앙 핵심 코어 포인터 -->
+                            <circle id="map-target-core" cx="120" cy="80" r="7" fill="#f43f5e" stroke="#ffffff" stroke-width="2" class="transition-all duration-500 ease-out"/>
+                        </g>
+                    </svg>
+
+                    <div class="absolute bottom-2 left-2 right-2 bg-slate-950/95 rounded-xl p-2.5 text-[10px] border border-slate-800 text-slate-300">
+                        <span class="text-rose-400 font-extrabold">● 역 명칭 연동</span> 지도의 기차역 이름을 눌러 권역을 변경하거나, 명품 구역을 터치하면 마커가 즉시 정밀 맵으로 위치를 이동합니다.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 안전 및 적합도 종합 가이드 -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-3xl p-5 backdrop-blur-sm flex-1 flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-sky-400"></i>
+                        <h3 class="text-sm font-bold text-slate-200">기상안전 및 적격 여부</h3>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="p-4 bg-slate-900/80 rounded-2xl border border-slate-800">
+                            <span class="text-xs text-slate-400 block font-medium">실시간 활동 권장도</span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span id="total-score-badge" class="text-3xl font-black text-sky-400">92%</span>
+                                <span id="total-score-status" class="text-xs font-bold text-emerald-400">최상 조건 만족</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-2 rounded-full mt-2.5 overflow-hidden">
+                                <div id="total-score-bar" class="bg-gradient-to-r from-sky-400 via-sky-500 to-emerald-400 h-full transition-all duration-500" style="width: 92%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-400">일출 시각</span>
+                                <span id="sunrise-time" class="font-extrabold text-amber-400">05:08 AM</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-400">일몰 시각</span>
+                                <span id="sunset-time" class="font-extrabold text-rose-400">19:52 PM</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-400 font-semibold text-sky-300">최적 추천 타임</span>
+                                <span id="peak-visit-time" class="font-black text-emerald-400">09:30 - 16:30</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 계절 자연 환경 안내판 -->
+                <div class="p-3.5 bg-sky-950/30 border border-sky-900/50 rounded-xl">
+                    <div class="flex items-center gap-1.5 mb-1.5">
+                        <i data-lucide="leaf" class="w-4 h-4 text-sky-400"></i>
+                        <span class="text-xs font-bold text-sky-300">관광 시즌 메일박스</span>
+                    </div>
+                    <p id="season-guide-text" class="text-[11px] text-slate-300 leading-relaxed">
+                        계절과 기후에 부합하는 가이드를 실시간 분석하여 전달합니다.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 오른쪽 메인 콘텐츠 대시보드 -->
+        <section class="lg:col-span-3 flex flex-col gap-6">
+            
+            <!-- 7대 테마 탭 셀렉터 -->
+            <div class="bg-slate-950 border border-slate-800 rounded-3xl p-1.5 flex flex-wrap gap-1 glow-active overflow-x-auto scrollbar-none">
+                <button onclick="switchTab(1)" id="tab-btn-1" class="flex-1 min-w-[95px] flex flex-col items-center gap-1 py-3 px-1 rounded-2xl text-xs font-bold transition-all-300 bg-sky-600 text-white">
+                    <i data-lucide="umbrella" class="w-5 h-5"></i>
+                    <span>물놀이</span>
+                </button>
+                <button onclick="switchTab(2)" id="tab-btn-2" class="flex-1 min-w-[95px] flex flex-col items-center gap-1 py-3 px-1 rounded-2xl text-xs font-bold text-slate-400 hover:bg-slate-900/60 transition-all-300">
+                    <i data-lucide="wind" class="w-5 h-5"></i>
+                    <span>서핑</span>
+                </button>
+                <button onclick="switchTab(3)" id="tab-btn-3" class="flex-1 min-w-[95px] flex flex-col items-center gap-1 py-3 px-1 rounded-2xl text-xs font-bold text-slate-400 hover:bg-slate-900/60 transition-all-300">
+                    <i data-lucide="compass" class="w-5 h-5"></i>
+                    <span>스쿠버</span>
+                </button>
+                <button onclick="switchTab(4)" id="tab-btn-4" class="flex-1 min-w-[95px] flex flex-col items-center gap-1 py-3 px-1 rounded-2xl text-xs font-bold text-slate-400 hover:bg-slate-900/60 transition-all-300">
+                    <i data-lucide="footprints" class="w-5 h-5"></i>
+                    <span>해양산책로</span>
+                </button>
+                <button onclick="switchTab(5)" id="tab-btn-5" class="flex-1 min-w-[95px] flex flex-col items-center gap-1 py-3 px-1 rounded-2xl text-xs font-bold text-slate-400 hover:bg-slate-900/60 transition-all-300">
+                    <i data-lucide="trees" class="w-5 h-5"></i>
+                    <span>숲 산책로</span>
+                </button>
+                <button onclick="switchTab(6)" id="tab-btn-6" class="flex-1 min-w-[95px] flex flex-col items-center gap-1 py-3 px-1 rounded-2xl text-xs font-bold text-slate-400 hover:bg-slate-900/60 transition-all-300">
+                    <i data-lucide="flower2" class="w-5 h-5"></i>
+                    <span>꽃길산책로</span>
+                </button>
+                <button onclick="switchTab(7)" id="tab-btn-7" class="flex-1 min-w-[95px] flex flex-col items-center gap-1 py-3 px-1 rounded-2xl text-xs font-bold text-slate-400 hover:bg-slate-900/60 transition-all-300">
+                    <i data-lucide="building" class="w-5 h-5"></i>
+                    <span>물놀이시설</span>
+                </button>
+            </div>
+
+            <!-- 현재 선택지 상세 설명 및 드롭다운 제어판 -->
+            <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-6 space-y-4">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span id="tab-badge" class="px-2.5 py-1 text-[10px] font-black rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 uppercase tracking-widest">THEME 01</span>
+                            <h3 id="tab-title" class="text-lg font-black text-white">동해안 프리미엄 스마트 해양 물놀이 시뮬레이션</h3>
+                        </div>
+                        <p id="tab-desc" class="text-xs text-slate-400 leading-relaxed">
+                            실시간 기상 시나리오에 맞춤 동조되어 최적 레저 지수를 산출합니다.
+                        </p>
+                    </div>
+                    <div class="p-3 bg-slate-900/90 rounded-2xl border border-slate-800 text-center min-w-[130px]">
+                        <span class="text-[9px] text-slate-400 block font-bold">실시간 안정 수역 판단</span>
+                        <span id="safety-indicator-text" class="text-xs font-bold text-emerald-400">안전 지형 유지</span>
+                    </div>
+                </div>
+
+                <!-- 20개 구역 정밀 선택지 -->
+                <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-800/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="w-full md:w-2/3 space-y-2">
+                        <label for="location-selector" class="text-xs text-sky-400 font-extrabold flex items-center gap-1.5">
+                            <i data-lucide="check-square" class="w-4 h-4"></i>
+                            동해안 대표 명품 구역 (원하는 곳 선택)
+                        </label>
+                        <select id="location-selector" class="w-full bg-slate-950 border border-slate-800 text-sm rounded-xl px-4 py-2.5 text-white font-semibold focus:outline-none focus:border-sky-500 cursor-pointer" onchange="selectLocation(this.value)">
+                            <!-- JS를 통해 동적 로딩 -->
+                        </select>
+                    </div>
+
+                    <div id="selected-loc-quick-badge" class="w-full md:w-1/3 bg-sky-500/5 border border-sky-500/15 rounded-xl p-3 flex flex-col justify-center">
+                        <span class="text-[10px] text-slate-500 block font-semibold">지점 대표 정밀 성상</span>
+                        <span id="loc-quick-desc" class="text-xs text-slate-300 font-bold mt-1">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12개 시간대별 슬라이더 및 듀얼 기상/풍속 분석 차트 -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-3xl p-5 backdrop-blur-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-0.5">
+                        <h4 class="text-sm font-bold text-slate-200">12개 시간대별 가상 예측 환경 수치 시뮬레이터</h4>
+                        <p class="text-xs text-slate-400">시간 슬라이더 조작을 통해 기온, 수온, 풍향, 먼지 상태의 변화 추이를 분석합니다.</p>
+                    </div>
+                    <span id="current-hour-display" class="text-sm font-black text-sky-400 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800">12:00 (낮)</span>
+                </div>
+
+                <!-- 12시간 핀포인트 슬라이더 -->
+                <div class="px-2">
+                    <input id="time-slider" type="range" min="0" max="11" value="5" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500" oninput="onSliderChange(this.value)">
+                    <div class="flex justify-between text-[9px] text-slate-500 mt-2 font-medium">
+                        <span>02:00</span>
+                        <span>04:00</span>
+                        <span class="text-amber-400/80 font-semibold">06:00 (일출)</span>
+                        <span>08:00</span>
+                        <span>10:00</span>
+                        <span class="text-sky-400 font-bold">12:00</span>
+                        <span>14:00</span>
+                        <span>16:00</span>
+                        <span class="text-rose-400/80 font-semibold">18:00 (일몰)</span>
+                        <span>20:00</span>
+                        <span>22:00</span>
+                        <span>24:00</span>
+                    </div>
+                </div>
+
+                <!-- 복합 추이 시각화 그래프 -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- 그래프 1: 기온 및 표층수온 12시간 변화 -->
+                    <div class="lg:col-span-1 bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                        <span class="text-xs font-bold text-slate-300 flex items-center gap-1">
+                            <i data-lucide="thermometer" class="w-3.5 h-3.5 text-rose-400"></i>
+                            기온 및 표층수온 12시간 변화
+                        </span>
+                        <div class="h-[150px] w-full mt-2">
+                            <canvas id="tempChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 그래프 2: 실시간 풍속 & 초미세먼지 변화 -->
+                    <div class="lg:col-span-1 bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                        <span class="text-xs font-bold text-slate-300 flex items-center gap-1">
+                            <i data-lucide="wind" class="w-3.5 h-3.5 text-teal-400"></i>
+                            실시간 풍속 & 초미세먼지 변화
+                        </span>
+                        <div class="h-[150px] w-full mt-2">
+                            <canvas id="windDustChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 실시간 동적 파동 & 바람/나뭇잎 하이브리드 시뮬레이션 -->
+                    <div class="lg:col-span-1 bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between overflow-hidden">
+                        <div>
+                            <span class="text-xs font-bold text-slate-300 flex items-center gap-1">
+                                <i data-lucide="waves" class="w-3.5 h-3.5 text-sky-400" id="canvas-icon"></i>
+                                <span id="canvas-title-label">실시간 해상 파동 애니메이션</span>
+                            </span>
+                            <span id="wave-spec-desc" class="text-[10px] text-slate-400 block mt-1">유의파고: -- / 파도주기: --</span>
+                        </div>
+
+                        <!-- 하이브리드 Canvas 수영 파도 / 나뭇잎 흔들림 전용 배경 -->
+                        <div class="h-[100px] w-full rounded-xl bg-slate-950/80 relative overflow-hidden border border-slate-800/80 mt-2">
+                            <canvas id="wave-canvas" class="w-full h-full"></canvas>
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <span id="wave-safety-label" class="text-[10px] font-black tracking-wider px-2 py-0.5 bg-slate-950/90 text-emerald-400 border border-emerald-500/20 rounded-md">조석 안정기</span>
+                            </div>
+                        </div>
+                        <span class="text-[9px] text-slate-500 mt-1" id="canvas-bottom-tip">※ 연안 바다 풍속에 연계되어 파도의 파장이 동적으로 변동합니다.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 스팟별 상세 지표 물리 분석 대시보드 -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-3xl p-6 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <i data-lucide="info" class="w-5 h-5 text-sky-400"></i>
+                    <h4 class="text-sm font-extrabold text-slate-200" id="detail-card-title">지점 정보 및 실측 분석</h4>
+                </div>
+
+                <!-- ★ 실시간 추천 옷차림 / 웹수트 가이드 바 배정 ★ -->
+                <div class="p-4 bg-sky-500/10 border border-sky-400/20 rounded-2xl flex items-center gap-3">
+                    <div class="p-3 bg-sky-500/20 rounded-xl text-sky-300">
+                        <i id="outfit-icon" data-lucide="shirt" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-sky-300 font-extrabold uppercase tracking-widest block">실시간 추천 의상 & 장비 매칭</span>
+                        <p id="outfit-recommend-text" class="text-xs text-white font-bold mt-0.5 leading-relaxed">
+                            계산 중...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 실시간 물리 특징 및 특화 정보(캠핑장, 진입로, 이용안내) -->
+                <div id="dynamic-detail-section" class="bg-slate-900/40 border border-slate-800/80 p-4 rounded-2xl grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 동적 콘텐츠 주입 -->
+                </div>
+
+                <!-- 8대 핵심 기상 정보 계측 격자 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="metrics-grid">
+                    <!-- 계측기 -->
+                </div>
+            </div>
+
+            <!-- 산책로 전용 등고선 고도 시뮬레이션 (4, 5, 6번 탭 한정 활성화) -->
+            <div id="trail-profile-section" class="bg-slate-950/60 border border-slate-800 rounded-3xl p-5 backdrop-blur-sm hidden">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="mountain-snow" class="w-5 h-5 text-emerald-400"></i>
+                    <h3 class="text-sm font-bold text-slate-200">산책로 등고선 고도 & 경사도 단면 시뮬레이션</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-1 space-y-3">
+                        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400">완주 예상 구간 거리</span>
+                            <p id="trail-length" class="text-base font-bold text-white mt-1">--</p>
+                        </div>
+                        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400">평균 경사도 및 보행 피로</span>
+                            <p id="trail-slope" class="text-base font-bold text-sky-400 mt-1">--</p>
+                        </div>
+                        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400">공학적 안전 보행 판정</span>
+                            <span id="trail-difficulty" class="inline-block px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-xs font-black rounded-lg border border-emerald-500/20 mt-1">--</span>
+                        </div>
+                    </div>
+
+                    <!-- 고도 단면 꺾은선 차트 -->
+                    <div class="md:col-span-2 bg-slate-900/60 rounded-xl p-4 border border-slate-800 flex flex-col justify-between">
+                        <span class="text-xs font-semibold text-slate-400">산책 코스 종단 고도 분석표 (단위: m)</span>
+                        <div class="flex-1 relative w-full h-[130px] mt-2">
+                            <canvas id="elevationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 디코더 가이드 (Decoder Guide) -->
+            <div class="bg-sky-950/10 border border-sky-900/30 rounded-3xl p-6 relative overflow-hidden">
+                <div class="flex items-center gap-3 mb-4 border-b border-sky-900/20 pb-3">
+                    <div class="p-2 bg-sky-500/10 text-sky-400 rounded-xl border border-sky-500/20">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-black text-slate-100 flex items-center gap-1.5">
+                            디코더 가이드 (Decoder Guide)
+                        </h3>
+                        <p class="text-xs text-slate-400">동해안 기상/해상 계측 수치들의 직관적 해설 및 환경 안전 평정 기준서</p>
+                    </div>
+                </div>
+
+                <!-- 동적 디코더 카드 컨테이너 -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs relative z-10" id="decoder-container">
+                    <!-- JS를 통해 선택일자/시간에 맞춰 과학적 눈높이 해설서가 실시간 동적 생성됨 -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="border-t border-slate-900 bg-slate-950 px-4 py-6 text-center text-xs text-slate-500 mt-6">
+        <p>© 2026 동해안 스마트 해양 레저 & 트래킹 프리미엄 포털. All rights reserved.</p>
+        <p class="mt-1 text-[10px] text-slate-600">공공 기상 및 해상 조건 데이터를 바탕으로 한 실시간 물리 시뮬레이션 시스템입니다.</p>
+    </footer>
+
+    <script>
+        // 전역 환경 상태 변수
+        let currentTab = 1; 
+        let currentRegion = 'jeongdongjin';
+        let currentTimeIndex = 5; 
+        let selectedLocationIndex = 0; 
+
+        let tempChartInstance = null;
+        let windDustChartInstance = null;
+        let elevationChartInstance = null;
+        let waveAnimationId = null;
+
+        // 12개 시간대별 기상 계측 가중치 패턴
+        const TIME_FACTORS = [
+            { hour: "02:00", tempOffset: -4.5, waveOffset: 1.25, windOffset: 1.35, dustOffset: 0.8 },
+            { hour: "04:00", tempOffset: -5.0, waveOffset: 1.30, windOffset: 1.40, dustOffset: 0.75 },
+            { hour: "06:00", tempOffset: -3.0, waveOffset: 1.15, windOffset: 1.15, dustOffset: 0.9 },
+            { hour: "08:00", tempOffset: -0.5, waveOffset: 1.00, windOffset: 0.95, dustOffset: 1.1 },
+            { hour: "10:00", tempOffset: 1.5, waveOffset: 0.90, windOffset: 1.00, dustOffset: 1.25 },
+            { hour: "12:00", tempOffset: 3.5, waveOffset: 0.80, windOffset: 1.10, dustOffset: 1.3 },
+            { hour: "14:00", tempOffset: 4.0, waveOffset: 0.85, windOffset: 1.25, dustOffset: 1.4 },
+            { hour: "16:00", tempOffset: 2.5, waveOffset: 0.95, windOffset: 1.15, dustOffset: 1.35 },
+            { hour: "18:00", tempOffset: 0.5, waveOffset: 1.05, windOffset: 0.90, dustOffset: 1.15 },
+            { hour: "20:00", tempOffset: -1.5, waveOffset: 1.10, windOffset: 0.95, dustOffset: 0.95 },
+            { hour: "22:00", tempOffset: -2.8, waveOffset: 1.20, windOffset: 1.05, dustOffset: 0.85 },
+            { hour: "24:00", tempOffset: -3.8, waveOffset: 1.25, windOffset: 1.20, dustOffset: 0.8 }
+        ];
+
+        // 권역별 기본 기후 기준 데이터
+        const REGION_DATA = {
+            jeongdongjin: {
+                name: "강릉 & 정동진권",
+                baseTemp: 21.5,
+                tides: "안정 상태",
+                oceanFeatures: { waterTemp: 19.8, wavePeriod: 7.2, microDust: 24, windSpeed: 3.2, waveHeight: 0.6, humi: 65, cloud: 30 },
+                sunrise: "05:08 AM",
+                sunset: "19:52 PM"
+            },
+            donghae: {
+                name: "동해 중부 연안",
+                baseTemp: 22.8,
+                tides: "보통 상태",
+                oceanFeatures: { waterTemp: 20.5, wavePeriod: 6.5, microDust: 18, windSpeed: 3.8, waveHeight: 0.7, humi: 70, cloud: 40 },
+                sunrise: "05:10 AM",
+                sunset: "19:50 PM"
+            },
+            samcheok: {
+                name: "삼척 남부 해역",
+                baseTemp: 23.5,
+                tides: "매우 안정 상태",
+                oceanFeatures: { waterTemp: 21.2, wavePeriod: 5.9, microDust: 15, windSpeed: 2.6, waveHeight: 0.5, humi: 60, cloud: 25 },
+                sunrise: "05:12 AM",
+                sunset: "19:48 PM"
+            }
+        };
+
+        const TAB_META = {
+            1: { title: "동해안 프리미엄 스마트 해양 물놀이 시뮬레이션", desc: "안전하고 기분 좋은 바다 수영을 즐길 수 있도록 대기 온도, 표층수온 및 해양 공용 샤워시설 개방 유무를 종합 진단합니다.", badge: "THEME 01", type: "ocean" },
+            2: { title: "스마트 서핑 윈드-웨이브 하이레벨 가이드", desc: "서퍼들의 안전과 고품격 서핑 라이프를 위해 서핑 구역으로 들어서는 정밀한 입구 좌표 및 파도 주기, 바람의 상태를 보여줍니다.", badge: "THEME 02", type: "ocean" },
+            3: { title: "수중 익스플로러 스쿠버다이빙 최적 조건 시뮬레이터", desc: "맑고 깨끗한 시야(시계)에서 다이빙 훈련과 탐사가 가능하도록 수온 및 조류 변화와 안전 샤워 개소 상태를 알려줍니다.", badge: "THEME 03", type: "ocean" },
+            4: { title: "해양산책로 데크 로드 고도/경사 시뮬레이션", desc: "안락한 해변 산책로의 고도 오르내림 분석, 평균 소요 시간, 경사 난이도 정보를 바탕으로 최적의 방문 시각을 추천합니다.", badge: "THEME 04", type: "trail" },
+            5: { title: "힐링 숲 산책로 오존 & 산림 치유 피톤치드 포털", desc: "울창하고 상쾌한 피톤치드가 가득한 숲속 코스의 급경사 유무 및 등산 종단 단면 분석도를 입체 시뮬레이션합니다.", badge: "THEME 05", type: "trail" },
+            6: { title: "사계절 맞춤 야생화 꽃길 하이킹 코스", desc: "봄 유채꽃, 여름 배롱나무, 가을 단풍 시기 등 계절 맞춤 추천 식생 테마와 걷기 속도 비례 분석을 종합 제공합니다.", badge: "THEME 06", type: "trail" },
+            7: { title: "스마트 해양 워터파크 & 프리미엄 아쿠아 시설", desc: "동해안을 대표하는 야외 천연 온천 수영장, 물놀이터 및 쏠비치 등의 성인 비할인 요금, 주차장 진입 최적로 정보를 수록했습니다.", badge: "THEME 07", type: "trail" }
+        };
+
+        // ★★★ 7대 명품 테마 20곳 상세 데이터셋 (정밀 지도 좌표 mapX, mapY 내장) ★★★
+        const SWIMMING_LOCATIONS = [
+            { name: "경포해수욕장", char: "강릉의 대표 해변, 은빛 모래밭", showerSeason: "07/01 - 08/25", hasShower: true, mapX: 120, mapY: 55 },
+            { name: "정동진해수욕장", char: "기차역 인접 일출 명소 해안", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 120, mapY: 80 },
+            { name: "망상해수욕장", char: "완만한 경사, 단체 피서 특화", showerSeason: "07/05 - 08/20", hasShower: true, mapX: 130, mapY: 110 },
+            { name: "삼척해수욕장", char: "기암 조형물과 코발트빛 수면", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 134, mapY: 185 },
+            { name: "장호해변", char: "기암이 감싸 안은 투명 카누 성지", showerSeason: "07/10 - 08/25", hasShower: true, mapX: 140, mapY: 245 },
+            { name: "안목해수욕장", char: "커피 메카 거리와 마주한 모래사장", showerSeason: "07/08 - 08/20", hasShower: true, mapX: 122, mapY: 62 },
+            { name: "송정해수욕장", char: "소나무 향 가득한 피크닉 비치", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 123, mapY: 68 },
+            { name: "사천진해변", char: "완만하여 어린이 안전 최적지", showerSeason: "07/12 - 08/18", hasShower: true, mapX: 119, mapY: 48 },
+            { name: "추암해수욕장", char: "촛대바위와 출렁다리 인접 예술 스팟", showerSeason: "07/10 - 08/18", hasShower: true, mapX: 133, mapY: 165 },
+            { name: "용화해수욕장", char: "레일바이크 다리와 맞닿은 우아한 포구", showerSeason: "07/11 - 08/20", hasShower: true, mapX: 139, mapY: 235 },
+            { name: "맹방해수욕장", char: "깨끗한 백사장이 끝없이 펼쳐진 명소", showerSeason: "07/05 - 08/20", hasShower: true, mapX: 135, mapY: 200 },
+            { name: "하평해변", char: "기찻길 옆 고요한 프라이빗 해안", hasShower: false, camping: { name: "추암 오토캠핑장", resMethod: "공식 홈페이지 온라인 선착순 예약", minPrice: "35,000원", dist: "2.1km", link: "https://www.chuamautocamping.or.kr" }, mapX: 121, mapY: 72 },
+            { name: "등대해변", char: "등대 전망대 비탈 아래의 에메랄드 해안", hasShower: false, camping: { name: "망상 오토캠핑리조트", resMethod: "망상 공식 홈페이지 실시간 예약", minPrice: "40,000원", dist: "3.5km", link: "https://www.mangsangcamping.or.kr" }, mapX: 131, mapY: 120 },
+            { name: "부남해변", char: "자연 동굴 바위가 감싸 안은 비밀 요새", hasShower: false, camping: { name: "삼척 초곡 캠핑장", resMethod: "삼척시 관광공단 통합예약 시스템 이용", minPrice: "30,000원", dist: "4.2km", link: "https://www.samcheok.go.kr" }, mapX: 137, mapY: 220 },
+            { name: "궁촌해수욕장", char: "방파제가 바람막이가 되어 안전한 비치", hasShower: false, camping: { name: "궁촌어촌체험마을 캠핑장", resMethod: "어촌체험마을 통합 홈페이지 예약", minPrice: "25,000원", dist: "1.2km", link: "https://www.samcheok.go.kr" }, mapX: 138, mapY: 228 },
+            { name: "감추해변", char: "작은 굴다리를 통과하는 수채화 같은 백사장", hasShower: false, camping: { name: "한섬 힐링캠프", resMethod: "동해도시공사 통합 예약 홈페이지 이용", minPrice: "50,000원", dist: "1.5km", link: "https://www.dhsisul.or.kr" }, mapX: 132, mapY: 140 },
+            { name: "노봉해수욕장", char: "소음 없이 힐링 가능한 숨겨진 백사장", hasShower: false, camping: { name: "대진 해변 야영장", resMethod: "동해 문화관광 사이트 예약 조회", minPrice: "30,000원", dist: "1.8km", link: "https://www.dhsisul.or.kr" }, mapX: 130, mapY: 105 },
+            { name: "신남해변", char: "기암괴석과 바다 생태가 일품인 비치", hasShower: false, camping: { name: "장호 비치 캠핑장", resMethod: "삼척 가곡 온천 홈페이지 연동 예약", minPrice: "45,000원", dist: "2.8km", link: "https://www.janghobeachcamp.kr" }, mapX: 141, mapY: 260 },
+            { name: "덕산해수욕장", char: "덕봉산 탐방로와 연계된 깨끗한 해안가", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 136, mapY: 210 },
+            { name: "갈남해변", char: "수심이 아주 얕아 자연적인 스노클링 풀", showerSeason: "07/12 - 08/20", hasShower: true, mapX: 140, mapY: 255 }
+        ];
+
+        const SURFING_LOCATIONS = [
+            { name: "동해 대진해변", char: "동해안 서핑 클래식 코스, 바닥이 완만함", entryLocation: "대진항길 24 방면 우측 무료 공영 주차장 뒤편 '서프로드 나무 계단식 데크' 진입로", mapX: 131, mapY: 122 },
+            { name: "강릉 금진해변", char: "바닥 모래 질이 맑고 파도 일관성 우수", entryLocation: "헌화로 해안도로 변 금진항 초입 '강릉 빨간 보드 대여 보관 컨테이너' 옆 야자매트 진입로", mapX: 126, mapY: 95 },
+            { name: "강릉 경포해변 서프존", char: "경포 해변 번화가 우측 전용 해역", entryLocation: "경포로 365 강릉시 안내 부스 동편 화단 뒤 '서핑 전용 출입 게이트'", mapX: 121, mapY: 57 },
+            { name: "삼척 용화해변 서프스팟", char: "바람이 부드러운 해안 브레이크 유발지", entryLocation: "용화길 12 거대한 보호수 왼쪽 '용화 포구 연결 보행 펜스' 통과 구역", mapX: 139, mapY: 236 },
+            { name: "망상 서핑전용해변", char: "자유로운 오렌지빛 파라솔 전용 타운", entryLocation: "망상상가로 45 북단 100m 지점 '망상 나인비치37' 대형 우드 아치 통로 게이트", mapX: 130, mapY: 111 },
+            { name: "사천해변 서핑존", char: "고요하고 깨끗한 윈드 서핑 메카", entryLocation: "사천진리 2-4 주차 빌딩 동편 목재 해안 보강 도로변 계단입구", mapX: 119, mapY: 46 },
+            { name: "사천진해변 포인트", char: "연중 일정한 높이의 서프 형성", entryLocation: "사천진포구 횟집 골목 끝 서핑 하우스 우측 바다 야자 매트 연결부", mapX: 120, mapY: 49 },
+            { name: "하평 서핑포인트", char: "수려한 롱보더 파도가 생성되는 구간", entryLocation: "하평길 삼거리 안전 인명 구조소 좌측 철책 철거 개방로", mapX: 121, mapY: 70 },
+            { name: "영진해변 서핑존", char: "부드러운 지형 파도가 일품인 곳", entryLocation: "영진길 82 우측 공영주차장 안쪽 화장실 건너편 해안 방풍선 출입구", mapX: 118, mapY: 41 },
+            { name: "주문진해변 서프스팟", char: "역동적이고 힘찬 파고 도달률 1위", entryLocation: "주문진등대 북단 해변 군사초소 왼쪽 계단 연결 목재 안전 통로", mapX: 117, mapY: 35 },
+            { name: "소돌해변 포인트", char: "만곡 지형으로 바람 영향 없는 안전 구역", entryLocation: "소돌항 북측 도로변 블루하우스 뒷골목 공영 야외 샤워장 출입 게이트", mapX: 116, mapY: 30 },
+            { name: "연곡해변 서프존", char: "바람이 아주 일정한 솔밭 아래 서핑지", entryLocation: "연곡솔향기 캠핑장 정문 통과 후 바다 전망 데크 전면 해수욕장 문", mapX: 118, mapY: 43 },
+            { name: "안목 서핑 스페이스", char: "커피 향과 함께 즐기는 도심 근접 포인트", entryLocation: "안목커피거리 2번 공영주차장 해변 안전망 끝 노란 아치형 출입 통로", mapX: 122, mapY: 64 },
+            { name: "송정 해풍 서핑존", char: "소나무 장벽이 바람을 알맞게 막는 구역", entryLocation: "송정 야영장 정면 관리 사무실 옆 보행자 전용 백사장 야자수 매트 길", mapX: 123, mapY: 67 },
+            { name: "염전해변 서핑존", char: "독특한 흐름으로 기량이 필요한 곳", entryLocation: "염전길 다리 우측 포장도로 끝자락 해변 안전 안내 초소 진입로", mapX: 124, mapY: 76 },
+            { name: "동해 한섬 서프스팟", char: "소형 만 지형으로 아늑한 뷰 제공", entryLocation: "한섬해수욕장 굴다리 터널 도보 연결로 우측 모래안길 야자 매트", mapX: 132, mapY: 142 },
+            { name: "추암 촛대 서핑존", char: "형제바위를 조망하는 그림 같은 서핑", entryLocation: "추암공원 조각광장 뒷길 백사장 경계 펜스 전면 개방 출입 게이트", mapX: 133, mapY: 167 },
+            { name: "삼척 맹방 서프 비치", char: "긴 모래사장으로 초보 서퍼 안심 구역", entryLocation: "맹방덕산대교 남단 해변 방향 안내 대형 간판 우측 백사장 진입로", mapX: 135, mapY: 202 },
+            { name: "덕산 서핑포인트", char: "퇴적 지형 효과로 안정적인 파도 브레이크", entryLocation: "덕산항길 주차 구역 끝 서프 아쿠아 빌딩 좌측 골목 해변 입구", mapX: 136, mapY: 212 },
+            { name: "장호해변 서프파크", char: "시야가 맑아 쾌적도가 높은 에메랄드 스팟", entryLocation: "장호항 선착장 연결 목재 다리 밑 보행교 입구 연결 해변 계단", mapX: 140, mapY: 247 }
+        ];
+
+        const SCUBA_LOCATIONS = [
+            { name: "정동진 해양 테마파크", char: "수중 조각 갤러리가 있는 명문지", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 121, mapY: 84 },
+            { name: "동해 한섬 해양동굴", char: "해양 생태가 우수한 수중 아치 동굴", showerSeason: "07/15 - 08/20", hasShower: true, mapX: 132, mapY: 144 },
+            { name: "삼척 장호 수중방파제", char: "초보 다이버 안심 훈련 코스", showerSeason: "07/10 - 08/25", hasShower: true, mapX: 140, mapY: 249 },
+            { name: "삼척 갈남해역 수중 동굴", char: "바위 틈새 탐사형 어초 구역", showerSeason: "07/12 - 08/20", hasShower: true, mapX: 141, mapY: 256 },
+            { name: "삼척 임원항 스쿠버리프", char: "대게 및 참돔 등 야생 수중생물 관찰", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 143, mapY: 282 },
+            { name: "강릉 금진 수중 포인트", char: "천연 산호 군락과 뛰어난 바다 청정도", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 126, mapY: 96 },
+            { name: "경포 수중 어초지대", char: "정부 침선 사업으로 완성된 어족 요새", showerSeason: "07/01 - 08/25", hasShower: true, mapX: 121, mapY: 59 },
+            { name: "사천진 백도 잠수 포인트", char: "바위 하단의 아찔한 수직 해저 절경", showerSeason: "07/12 - 08/18", hasShower: true, mapX: 119, mapY: 51 },
+            { name: "망상 해양 아치 스쿠버존", char: "모래 사구 사잇길 수중 터널 지형", showerSeason: "07/05 - 08/20", hasShower: true, mapX: 130, mapY: 113 },
+            { name: "추암 형제바위 수중 가든", char: "해초 양탄자가 조화로운 비주얼 스팟", showerSeason: "07/10 - 08/18", hasShower: true, mapX: 133, mapY: 169 },
+            { name: "강릉 안목 수중 아치", char: "보트 다이빙 훈련하기 가장 수월한 곳", showerSeason: "07/08 - 08/20", hasShower: true, mapX: 122, mapY: 66 },
+            { name: "송정 수중 수로포인트", char: "수중 협로를 활강하는 듯한 감각", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 123, mapY: 69 },
+            { name: "삼척 증산 수중 암반", char: "웅장한 화강암 블록이 장관인 수역", showerSeason: "07/12 - 08/18", hasShower: true, mapX: 134, mapY: 187 },
+            { name: "소돌 수중 미궁 포인트", char: "미로처럼 뒤엉킨 바위 탐구 코스", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 116, mapY: 32 },
+            { name: "사천진 수중 난파선 스팟", char: "침선 주위로 떼를 지은 물고기 관찰", showerSeason: "07/12 - 08/18", hasShower: true, mapX: 120, mapY: 53 },
+            { name: "동해 대진 수중 훈련 포인트", char: "수심 10m 안팎의 매우 고요한 물길", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 131, mapY: 124 },
+            { name: "영진 수중 인공 가든", char: "해안 조류 가식 기반 인공 수중 숲", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 118, mapY: 45 },
+            { name: "주문진 수중 리프", char: "시원한 조류를 즐기는 숙련자 전용", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 117, mapY: 37 },
+            { name: "삼척 초곡 해저 촛대바위", char: "해저로 이어지는 멋진 수중 절벽", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 137, mapY: 222 },
+            { name: "신남 해저 생태 보전존", char: "비교적 훼손되지 않은 투명한 해양림", showerSeason: "07/10 - 08/20", hasShower: true, mapX: 142, mapY: 262 }
+        ];
+
+        const MARINE_TRAILS = [
+            { name: "정동진 심곡바다부채길", slope: "4.5%", duration: "70분", difficulty: "쉬움", level: "초급", elevData: [5, 10, 15, 8, 12, 14, 6, 2], mapX: 121, mapY: 86 },
+            { name: "동해 추암 촛대바위 길", slope: "3.2%", duration: "25분", difficulty: "쉬움", level: "초급", elevData: [5, 12, 20, 25, 15, 8, 5, 2], mapX: 133, mapY: 171 },
+            { name: "삼척 초곡 용굴촛대바위길", slope: "2.8%", duration: "35분", difficulty: "매우 쉬움", level: "초급", elevData: [2, 5, 8, 10, 7, 5, 3, 1], mapX: 137, mapY: 224 },
+            { name: "강릉 경포호 바다 소리길", slope: "1.0%", duration: "90분", difficulty: "매우 쉬움", level: "초급", elevData: [1, 2, 2, 1, 1, 2, 1, 1], mapX: 120, mapY: 61 },
+            { name: "정동진 모래시계 공원 해변길", slope: "1.2%", duration: "20분", difficulty: "매우 쉬움", level: "초급", elevData: [2, 3, 4, 3, 2, 3, 2, 1], mapX: 122, mapY: 88 },
+            { name: "동해 한섬 감성 바닷길", slope: "5.5%", duration: "50분", difficulty: "보통", level: "중급", elevData: [8, 15, 25, 32, 28, 14, 8, 4], mapX: 132, mapY: 146 },
+            { name: "삼척 수로부인 헌화공원길", slope: "11.2%", duration: "60분", difficulty: "어려움", level: "상급", elevData: [30, 65, 95, 120, 110, 75, 45, 20], mapX: 143, mapY: 284 },
+            { name: "강릉 안목 해변 솔향 바닷길", slope: "1.5%", duration: "40분", difficulty: "매우 쉬움", level: "초급", elevData: [2, 3, 3, 2, 2, 3, 2, 1], mapX: 122, mapY: 68 },
+            { name: "삼척 삼척항 나릿골 바람길", slope: "9.8%", duration: "45분", difficulty: "보통", level: "중급", elevData: [15, 35, 60, 75, 55, 40, 20, 10], mapX: 135, mapY: 196 },
+            { name: "사천 해안 모래언덕길", slope: "2.0%", duration: "30분", difficulty: "쉬움", level: "초급", elevData: [2, 4, 6, 8, 7, 5, 3, 2], mapX: 119, mapY: 53 },
+            { name: "주문진 아들바위 파도 소릿길", slope: "3.5%", duration: "30분", difficulty: "쉬움", level: "초급", elevData: [4, 8, 12, 15, 10, 7, 4, 1], mapX: 117, mapY: 39 },
+            { name: "덕봉산 해안 생태탐방로", slope: "7.0%", duration: "25분", difficulty: "보통", level: "중급", elevData: [10, 25, 40, 53, 35, 20, 10, 2], mapX: 136, mapY: 214 },
+            { name: "망상 해오름 철책 바닷길", slope: "2.2%", duration: "55분", difficulty: "쉬움", level: "초급", elevData: [3, 5, 8, 9, 7, 5, 3, 1], mapX: 130, mapY: 115 },
+            { name: "금진항 헌화로 동해 극경길", slope: "1.8%", duration: "80분", difficulty: "쉬움", level: "초급", elevData: [2, 3, 5, 4, 3, 4, 3, 2], mapX: 126, mapY: 98 },
+            { name: "송정 해변 울창 소나무 바닷길", slope: "1.1%", duration: "50분", difficulty: "매우 쉬움", level: "초급", elevData: [1, 2, 3, 2, 2, 2, 1, 1], mapX: 123, mapY: 71 },
+            { name: "임원항 해상 전망대 데크코스", slope: "12.5%", duration: "40분", difficulty: "어려움", level: "상급", elevData: [20, 50, 85, 115, 95, 60, 30, 10], mapX: 144, mapY: 288 },
+            { name: "갈남항 해돋이 기암산책로", slope: "4.0%", duration: "30분", difficulty: "쉬움", level: "초급", elevData: [3, 8, 14, 18, 12, 8, 4, 2], mapX: 140, mapY: 257 },
+            { name: "증산 해안 이사부 사자공원 코스", slope: "8.5%", duration: "35분", difficulty: "보통", level: "중급", elevData: [10, 25, 45, 62, 50, 30, 15, 5], mapX: 134, mapY: 189 },
+            { name: "삼척 소공원 동해 바다 조망길", slope: "6.2%", duration: "25분", difficulty: "보통", level: "중급", elevData: [12, 24, 38, 45, 30, 18, 10, 4], mapX: 136, mapY: 226 },
+            { name: "대진 연안 푸른파도 하이킹로", slope: "2.5%", duration: "60분", difficulty: "쉬움", level: "초급", elevData: [4, 7, 11, 12, 9, 6, 4, 2], mapX: 131, mapY: 126 }
+        ];
+
+        const FOREST_TRAILS = [
+            { name: "삼척 활기 치유의 숲 명품길", slope: "9.5%", duration: "120분", difficulty: "보통", level: "중급", elevData: [50, 95, 120, 150, 130, 90, 60, 40], mapX: 138, mapY: 230 },
+            { name: "무릉계곡 베틀바위 명품숲길", slope: "16.8%", duration: "180분", difficulty: "어려움", level: "상급", elevData: [150, 220, 310, 420, 380, 290, 180, 140], mapX: 110, mapY: 150 },
+            { name: "정동진 소나무 방풍림 숲길", slope: "7.2%", duration: "80분", difficulty: "보통", level: "중급", elevData: [20, 45, 60, 80, 55, 40, 30, 15], mapX: 120, mapY: 90 },
+            { name: "대관령 옛길 산림 휴양코스", slope: "13.4%", duration: "150분", difficulty: "어려움", level: "상급", elevData: [100, 180, 260, 340, 300, 220, 140, 80], mapX: 85, mapY: 60 },
+            { name: "삼척 덕풍계곡 때묻지 않은 솔바람길", slope: "8.0%", duration: "140분", difficulty: "보통", level: "중급", elevData: [40, 70, 95, 115, 90, 65, 45, 30], mapX: 112, mapY: 250 },
+            { name: "동해 초록봉 울창 활엽수길", slope: "14.5%", duration: "160분", difficulty: "어려움", level: "상급", elevData: [110, 190, 290, 380, 320, 240, 150, 90], mapX: 115, mapY: 135 },
+            { name: "경포 숲치유 피톤치드 코스", slope: "3.5%", duration: "50분", difficulty: "쉬움", level: "초급", elevData: [15, 25, 35, 40, 30, 25, 15, 10], mapX: 110, mapY: 55 },
+            { name: "삼척 댓재 신령 령길 숲코스", slope: "11.8%", duration: "110분", difficulty: "어려움", level: "상급", elevData: [80, 140, 200, 260, 220, 170, 110, 60], mapX: 98, mapY: 220 },
+            { name: "강릉 임해 자연휴양림 보행코스", slope: "10.2%", duration: "90분", difficulty: "보통", level: "중급", elevData: [60, 110, 160, 195, 170, 120, 80, 40], mapX: 113, mapY: 92 },
+            { name: "무릉계곡 용추폭포 힐링숲길", slope: "6.5%", duration: "100분", difficulty: "쉬움", level: "초급", elevData: [30, 50, 75, 92, 80, 60, 45, 30], mapX: 112, mapY: 152 },
+            { name: "정동진 등명락가사 사찰 숲길", slope: "5.8%", duration: "45분", difficulty: "쉬움", level: "초급", elevData: [10, 22, 38, 48, 35, 25, 15, 5], mapX: 115, mapY: 85 },
+            { name: "삼척 환선굴 태고의 원시 숲길", slope: "15.2%", duration: "75분", difficulty: "어려움", level: "상급", elevData: [120, 200, 290, 370, 310, 220, 130, 70], mapX: 95, mapY: 210 },
+            { name: "동해 뱀골 소나무 원시림 코스", slope: "8.8%", duration: "110분", difficulty: "보통", level: "중급", elevData: [35, 65, 90, 110, 95, 70, 50, 25], mapX: 116, mapY: 140 },
+            { name: "사천 해안 소나무 방풍림 숲길", slope: "1.5%", duration: "60분", difficulty: "매우 쉬움", level: "초급", elevData: [2, 4, 5, 4, 3, 4, 3, 2], mapX: 115, mapY: 48 },
+            { name: "삼척 신리 너와마을 머루 숲길", slope: "7.8%", duration: "90분", difficulty: "보통", level: "중급", elevData: [25, 50, 75, 95, 80, 60, 40, 20], mapX: 90, mapY: 260 },
+            { name: "대관령 치유의 숲 금강소나무길", slope: "5.2%", duration: "70분", difficulty: "쉬움", level: "초급", elevData: [15, 30, 48, 60, 50, 35, 20, 10], mapX: 88, mapY: 65 },
+            { name: "삼척 미인폭포 협곡 피톤치드길", slope: "12.0%", duration: "50분", difficulty: "어려움", level: "상급", elevData: [70, 120, 170, 220, 180, 130, 80, 40], mapX: 105, mapY: 240 },
+            { name: "동해 냉천공원 편백나무 숲길", slope: "4.0%", duration: "35분", difficulty: "쉬움", level: "초급", elevData: [8, 16, 26, 32, 25, 18, 10, 5], mapX: 125, mapY: 155 },
+            { name: "강릉 솔바람다리 해송 숲코스", slope: "1.2%", duration: "45분", difficulty: "매우 쉬움", level: "초급", elevData: [1, 3, 4, 3, 2, 3, 2, 1], mapX: 122, mapY: 65 },
+            { name: "정동진 해돋이공원 참나무 숲코스", slope: "6.0%", duration: "55분", difficulty: "보통", level: "중급", elevData: [12, 28, 42, 55, 45, 30, 18, 8], mapX: 121, mapY: 82 }
+        ];
+
+        const FLOWER_TRAILS = [
+            { name: "삼척 맹방 유채꽃 명품길", slope: "1.5%", duration: "60분", difficulty: "매우 쉬움", level: "초급", elevData: [2, 3, 4, 3, 4, 2, 3, 2], mapX: 135, mapY: 202 },
+            { name: "동해 야생화 해당화 해안꽃길", slope: "2.1%", duration: "40분", difficulty: "매우 쉬움", level: "초급", elevData: [5, 6, 8, 7, 6, 8, 5, 4], mapX: 131, mapY: 125 },
+            { name: "동해 단풍나무 가로수길", slope: "5.0%", duration: "70분", difficulty: "쉬움", level: "초급", elevData: [10, 18, 25, 30, 22, 15, 10, 8], mapX: 120, mapY: 145 },
+            { name: "강릉 홍제동 벚꽃 터널길", slope: "3.0%", duration: "45분", difficulty: "쉬움", level: "초급", elevData: [5, 12, 18, 22, 16, 11, 6, 3], mapX: 110, mapY: 62 },
+            { name: "삼척 오십천 장미 백만송이길", slope: "1.1%", duration: "80분", difficulty: "매우 쉬움", level: "초급", elevData: [2, 3, 3, 2, 3, 2, 2, 1], mapX: 133, mapY: 195 },
+            { name: "정동진 심곡 해당화 감성코스", slope: "4.2%", duration: "50분", difficulty: "쉬움", level: "초급", elevData: [4, 9, 14, 18, 15, 10, 6, 2], mapX: 121, mapY: 86 },
+            { name: "경포 생태저류지 코스모스 대단지", slope: "0.8%", duration: "60분", difficulty: "매우 쉬움", level: "초급", elevData: [1, 1, 2, 1, 1, 2, 1, 1], mapX: 115, mapY: 55 },
+            { name: "삼척 소공원 구절초 군락지", slope: "7.5%", duration: "50분", difficulty: "보통", level: "중급", elevData: [15, 32, 48, 60, 45, 28, 15, 5], mapX: 136, mapY: 226 },
+            { name: "동해 무릉 겹벚꽃 숲사랑코스", slope: "6.8%", duration: "80분", difficulty: "보통", level: "중급", elevData: [20, 38, 55, 72, 60, 42, 25, 12], mapX: 112, mapY: 152 },
+            { name: "강릉 허균허난설헌 생가 홍매화길", slope: "1.0%", duration: "30분", difficulty: "매우 쉬움", level: "초급", elevData: [2, 3, 4, 3, 3, 4, 2, 1], mapX: 121, mapY: 62 },
+            { name: "정동진 야생 국화 노을 언덕코스", slope: "8.2%", duration: "45분", difficulty: "보통", level: "중급", elevData: [12, 28, 48, 65, 50, 32, 18, 6], mapX: 121, mapY: 82 },
+            { name: "삼척 갈남리 수선화 바닷바람길", slope: "3.8%", duration: "35분", difficulty: "쉬움", level: "초급", elevData: [4, 8, 14, 19, 15, 10, 6, 2], mapX: 140, mapY: 255 },
+            { name: "동해 만우마을 국화 향기 코스", slope: "4.5%", duration: "90분", difficulty: "쉬움", level: "초급", elevData: [10, 22, 35, 42, 38, 25, 15, 8], mapX: 118, mapY: 120 },
+            { name: "강릉 오죽헌 백일홍 매혹 코스", slope: "1.2%", duration: "40분", difficulty: "매우 쉬움", level: "초급", elevData: [2, 3, 3, 2, 2, 3, 2, 1], mapX: 117, mapY: 58 },
+            { name: "삼척 가곡 목향화 향기 둘레길", slope: "6.0%", duration: "75분", difficulty: "보통", level: "중급", elevData: [15, 30, 48, 58, 45, 32, 20, 10], mapX: 105, mapY: 250 },
+            { name: "대관령 야생 해바라기 하늘길", slope: "11.5%", duration: "100분", difficulty: "어려움", level: "상급", elevData: [50, 95, 140, 185, 150, 110, 70, 35], mapX: 88, mapY: 62 },
+            { name: "삼척 번개시장 연산홍 테마길", slope: "2.5%", duration: "30분", difficulty: "쉬움", level: "초급", elevData: [3, 6, 9, 12, 10, 7, 4, 2], mapX: 135, mapY: 190 },
+            { name: "동해 추암 조각공원 맥문동 길", slope: "5.5%", duration: "40분", difficulty: "쉬움", level: "초급", elevData: [8, 16, 25, 33, 27, 18, 10, 4], mapX: 133, mapY: 165 },
+            { name: "경포호 튤립 대향연 둘레길", slope: "0.7%", duration: "75분", difficulty: "매우 쉬움", level: "초급", elevData: [1, 1, 2, 1, 1, 2, 1, 1], mapX: 120, mapY: 60 },
+            { name: "강릉 안목 수국 활짝 핀 꽃길", slope: "2.0%", duration: "50분", difficulty: "쉬움", level: "초급", elevData: [3, 5, 8, 10, 8, 6, 4, 2], mapX: 122, mapY: 64 }
+        ];
+
+        const WATER_FACILITIES = [
+            { name: "망상 보양 온천 수영장 시설", char: "천연 온천수 정밀 수영 풀장", normalPrice: "25,000원", bookingLink: "http://www.mangsanggrand.co.kr", parkingEntry: "그랜드호텔 로비 우측 정문 게이트 진입 후 지하 1층 전용 주차장 방향 주행", mapX: 130, mapY: 111 },
+            { name: "금진 탑스텐 온천 수영장 시설", char: "동해안 최고의 대양 뷰 붉은 온천탕", normalPrice: "30,000원", bookingLink: "https://www.hotel-topsten.co.kr", parkingEntry: "탑스텐 호텔 메인 로터리 우회전 후 주차 타워 2층 아쿠아존 연결 게이트 이용", mapX: 126, mapY: 95 },
+            { name: "삼척쏠비치 오션플레이", char: "산토리니 테마 대형 야외 워터파크", normalPrice: "55,000원", bookingLink: "https://www.sonohotelsresorts.com", parkingEntry: "쏠비치 웰컴 센터 하부의 해안가 C지차장 전용 게이트 주차라인 이용", mapX: 134, mapY: 185 },
+            { name: "삼척 삼락 오선녀탕", char: "태고의 계곡수로 채운 무료 야외 테마탕", normalPrice: "0원 (무료 개방)", bookingLink: "https://www.samcheok.go.kr", parkingEntry: "신기면 서하리 오선녀탕 이정표 기준 우측 대형 1주차장 무료 하차 구역", mapX: 110, mapY: 220 },
+            { name: "강릉 스카이베이 인피니티풀", char: "하늘 위에 떠 있는 듯한 인피니티 루프탑 온수풀", normalPrice: "60,000원", bookingLink: "https://skybay.co.kr", parkingEntry: "경포 광장 사거리 진입 후 호텔 정문 로터리 하부 지하 주차장 입구", mapX: 121, mapY: 55 },
+            { name: "동해 웰빙 레포츠타운 수영장", char: "철저한 안심 아웃도어 트레이닝 공공풀", normalPrice: "4,000원", bookingLink: "https://www.dhsisul.or.kr", parkingEntry: "동해시 천곡동 동편 종합 체육시설 전용 넓은 야외 주차장 게이트 주행", mapX: 125, mapY: 140 },
+            { name: "삼척 종합 웰빙 수영센터", char: "수질 및 케어가 철저한 웰빙 수영존", normalPrice: "5,000원", bookingLink: "https://www.samcheok.go.kr", parkingEntry: "종합운동장 교차로 우회전 후 수영센터 정면의 지상 고장선 주차 구역 입차", mapX: 135, mapY: 195 },
+            { name: "강릉 수자원 아동 물놀이장", char: "어린이 맞춤형 숲속 분수 및 슬라이드 파크", normalPrice: "0원 (무료)", bookingLink: "https://www.gn.go.kr", parkingEntry: "강릉 홍제동 한국수자원공사 관리 정문 게이트 우측 차단 통과 후 주차", mapX: 113, mapY: 65 },
+            { name: "강릉 세인트존스 인피니티 파인풀", char: "수평선 조망 온수 실내외 아쿠아 플레이스", normalPrice: "50,000원", bookingLink: "https://new.stjohns.co.kr", parkingEntry: "호텔 파인동 건물 우측 램프 코너 진입 후 4, 5, 6층 전용 주차장 연결", mapX: 122, mapY: 62 },
+            { name: "동해 망상 해수 열탕 목욕시설", char: "천연 해수를 취수하여 조율한 피로회복 힐링탕", normalPrice: "10,000원", bookingLink: "http://www.mangsanggrand.co.kr", parkingEntry: "망상 입구 대형 광장 공영 주차 구역 주차 후 해변 테크 도보 진입", mapX: 130, mapY: 110 },
+            { name: "삼척 가곡 유황온천 스파랜드", char: "천연 유황의 효능이 뛰어난 아쿠아 시설", normalPrice: "20,000원", bookingLink: "https://www.samcheok.go.kr", parkingEntry: "가곡 스파랜드 원형 간판 진입로 지나 전용 야외 자갈 주차장 일렬 입차", mapX: 105, mapY: 260 },
+            { name: "강릉 아쿠아딜라이트 키즈워터룸", char: "사전 예매를 통한 프라이빗 안전 키즈 물놀이 시설", normalPrice: "150,000원 (대관)", bookingLink: "https://map.naver.com", parkingEntry: "건물 우측의 하역 통로 안쪽 세이프 키즈 파킹 구역 1, 2번 전용선 주차", mapX: 118, mapY: 68 },
+            { name: "동해 발한 동네우물 물놀이터", char: "여과 정수 순환이 뛰어난 안심 아동 테마파크", normalPrice: "0원 (무료)", bookingLink: "https://www.dh.go.kr", parkingEntry: "동해 발한동 주민센터 행정 지원 야외 상설 주차장 입구 무료 입차", mapX: 126, mapY: 135 },
+            { name: "강릉 남대천 야외 물놀이장", char: "남대천 수변을 조망하며 달리는 친수 아쿠아 쉼터", normalPrice: "0원 (무료)", bookingLink: "https://www.gn.go.kr", parkingEntry: "남대천 체육교 통과 직후 수변 자갈 도로 하부 주차 구획 안심 진입", mapX: 120, mapY: 70 },
+            { name: "삼척 오십천 아동 물썰매장", char: "짜릿한 고속 활강을 선사하는 지상 물썰매 파크", normalPrice: "6,000원", bookingLink: "https://www.samcheok.go.kr", parkingEntry: "오십천변 사거리 지나 우측 대단위 다목적 잔디 주차 단지 방향 입차", mapX: 132, mapY: 200 },
+            { name: "강릉 사천 워터 캐슬", char: "해송 정원 속에 조율된 슬라이드 파크", normalPrice: "18,000원", bookingLink: "https://map.naver.com", parkingEntry: "사천 펜션 빌리지 입구 우측 게이트 통과 후 안쪽 잔디 마당 주차선 입차", mapX: 119, mapY: 51 },
+            { name: "동해 무릉오선녀탕", char: "무릉계곡 맑은 용천수를 취수한 친환경 천연탕", normalPrice: "0원 (무료)", bookingLink: "https://www.dhsisul.or.kr", parkingEntry: "무릉계곡 힐링 캠프 관리 초소에서 우회전하여 하부 조각 주차 공간 이용", mapX: 112, mapY: 152 },
+            { name: "삼척 장호 해상 스노클 워터파크", char: "천연 장호 바위 수면 위에 설치된 안심 바다 수영장", normalPrice: "15,000원", bookingLink: "http://www.janghori.com", parkingEntry: "장호 어촌 체험 선착장 우측 비탈길 정박 게이트 유료 공영구역 주차", mapX: 140, mapY: 245 },
+            { name: "강릉 솔향 워터 가든", char: "정화 해안 용천수를 도입한 자연 친화형 물놀이터", normalPrice: "0원 (무료)", bookingLink: "https://www.gn.go.kr", parkingEntry: "강릉 솔향 가든 주차 푯말 골목 통과 후 흙바닥 소나무 공터 파킹존 이용", mapX: 121, mapY: 67 },
+            { name: "삼척 맹방 물풍선 액티비티풀", char: "해변에 특설 배치되는 대형 장애물 에어바운스 풀장", normalPrice: "12,000원", bookingLink: "https://www.samcheok.go.kr", parkingEntry: "맹방 명사십리 대형 야외 주차장 2구역 끝단 파란 천막 부스 정면 주차", mapX: 135, mapY: 200 }
+        ];
+
+        window.onload = function() {
+            lucide.createIcons();
+            updateLocationDropdown(); 
+            updateSimulation();
+            initWaveCanvas();
+        };
+
+        function selectRegion(regionKey) {
+            currentRegion = regionKey;
+            document.getElementById('global-region').value = regionKey;
+            updateSimulation();
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            selectedLocationIndex = 0; 
+
+            for (let i = 1; i <= 7; i++) {
+                const btn = document.getElementById(`tab-btn-${i}`);
+                if (i === tabId) {
+                    btn.className = "flex-1 min-w-[95px] flex flex-col items-center gap-1 py-3 px-1 rounded-2xl text-xs font-bold transition-all-300 bg-sky-600 text-white glow-active";
+                } else {
+                    btn.className = "flex-1 min-w-[95px] flex flex-col items-center gap-1 py-3 px-1 rounded-2xl text-xs font-bold text-slate-400 hover:bg-slate-900/60 transition-all-300";
+                }
+            }
+
+            const meta = TAB_META[tabId];
+            document.getElementById('tab-badge').innerText = meta.badge;
+            document.getElementById('tab-title').innerText = meta.title;
+            document.getElementById('tab-desc').innerText = meta.desc;
+
+            const trailSection = document.getElementById('trail-profile-section');
+            if (meta.type === 'trail' && (tabId === 4 || tabId === 5 || tabId === 6)) {
+                trailSection.classList.remove('hidden');
+            } else {
+                trailSection.classList.add('hidden');
+            }
+
+            // 하이브리드 시뮬레이션 정보 라벨 교체
+            const canvasTitle = document.getElementById('canvas-title-label');
+            const canvasIcon = document.getElementById('canvas-icon');
+            const canvasBottomTip = document.getElementById('canvas-bottom-tip');
+            
+            if (tabId <= 3) {
+                canvasTitle.innerText = "실시간 해상 파동 애니메이션";
+                canvasIcon.setAttribute('data-lucide', 'waves');
+                canvasBottomTip.innerText = "※ 연안 바다 풍속에 연계되어 파도의 파장이 동적으로 변동합니다.";
+            } else {
+                canvasTitle.innerText = "실시간 바람 & 나뭇잎 시뮬레이션";
+                canvasIcon.setAttribute('data-lucide', 'trees');
+                canvasBottomTip.innerText = "※ 풍속 변화량에 따라 나뭇잎들의 흔들림과 날리는 속도가 연동됩니다.";
+            }
+            lucide.createIcons();
+
+            updateLocationDropdown();
+            updateSimulation();
+        }
+
+        function updateLocationDropdown() {
+            const selector = document.getElementById('location-selector');
+            selector.innerHTML = "";
+            let dataList = getActiveDataList();
+
+            dataList.forEach((loc, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.className = "bg-slate-950 text-white";
+                opt.innerText = `${idx + 1}. ${loc.name}`;
+                selector.appendChild(opt);
+            });
+            selector.value = selectedLocationIndex;
+        }
+
+        function getActiveDataList() {
+            switch(currentTab) {
+                case 1: return SWIMMING_LOCATIONS;
+                case 2: return SURFING_LOCATIONS;
+                case 3: return SCUBA_LOCATIONS;
+                case 4: return MARINE_TRAILS;
+                case 5: return FOREST_TRAILS;
+                case 6: return FLOWER_TRAILS;
+                case 7: return WATER_FACILITIES;
+                default: return SWIMMING_LOCATIONS;
+            }
+        }
+
+        function selectLocation(val) {
+            selectedLocationIndex = parseInt(val);
+            updateSimulation();
+        }
+
+        function onSliderChange(val) {
+            currentTimeIndex = parseInt(val);
+            document.getElementById('global-time').selectedIndex = currentTimeIndex;
+            updateSimulation();
+        }
+
+        function updateSimulation() {
+            const selRegion = document.getElementById('global-region').value;
+            currentRegion = selRegion;
+
+            const selTimeIndex = document.getElementById('global-time').selectedIndex;
+            currentTimeIndex = selTimeIndex;
+
+            document.getElementById('time-slider').value = currentTimeIndex;
+
+            const region = REGION_DATA[currentRegion];
+            const factor = TIME_FACTORS[currentTimeIndex];
+            const activeList = getActiveDataList();
+            const selectedItem = activeList[selectedLocationIndex];
+
+            // 지도 마커 실시간 기하 좌표 매핑
+            if (selectedItem && selectedItem.mapX && selectedItem.mapY) {
+                const markerCore = document.getElementById('map-target-core');
+                const markerRing = document.getElementById('map-target-ring');
+                
+                markerCore.setAttribute('cx', selectedItem.mapX);
+                markerCore.setAttribute('cy', selectedItem.mapY);
+                markerRing.setAttribute('cx', selectedItem.mapX);
+                markerRing.setAttribute('cy', selectedItem.mapY);
+            }
+
+            document.getElementById('current-hour-display').innerText = `${factor.hour} (${getHourStateKorean(factor.hour)})`;
+
+            // 환경 시뮬레이션 변수 도출
+            const tempSim = Math.round((region.baseTemp + factor.tempOffset) * 10) / 10;
+            const waveSim = Math.round((region.oceanFeatures.waveHeight * factor.waveOffset) * 10) / 10;
+            const windSim = Math.round((region.oceanFeatures.windSpeed * factor.windOffset) * 10) / 10;
+            const dustSim = Math.round(region.oceanFeatures.microDust * factor.dustOffset);
+            const waterTempSim = Math.round((region.oceanFeatures.waterTemp + (factor.tempOffset * 0.45)) * 10) / 10;
+            const humiSim = Math.min(100, Math.max(10, region.oceanFeatures.humi + Math.round(factor.tempOffset * -2.5)));
+            const cloudSim = Math.min(100, Math.max(0, region.oceanFeatures.cloud + (factor.tempOffset > 0 ? -12 : 18)));
+
+            updateSeasonGuide(region);
+
+            let activityScore = 80;
+            let safetyStatus = "안전 상태 양호";
+            let safetyClass = "text-emerald-400";
+
+            if (currentTab === 1) { 
+                activityScore = Math.round(100 - (waveSim * 25) - (windSim * 4) - (dustSim * 0.4));
+                if (waveSim >= 1.4) { safetyStatus = "높은 파도 주의"; safetyClass = "text-rose-500"; }
+                else if (waveSim >= 0.9) { safetyStatus = "잔잔한 물결 유지"; safetyClass = "text-amber-400"; }
+                else { safetyStatus = "물놀이 하기에 평온함"; safetyClass = "text-emerald-400"; }
+            } else if (currentTab === 2) { 
+                activityScore = Math.round(45 + (waveSim * 38) + (region.oceanFeatures.wavePeriod * 6) - (windSim * 2.5));
+                if (waveSim >= 1.8) { safetyStatus = "높은 서핑 파도 발생"; safetyClass = "text-rose-400"; }
+                else if (waveSim >= 0.8) { safetyStatus = "서핑하기 알맞은 파도"; safetyClass = "text-emerald-400"; }
+                else { safetyStatus = "파도 낮음 (기본 패들 연습)"; safetyClass = "text-amber-300"; }
+            } else if (currentTab === 3) { 
+                activityScore = Math.round(98 - (waveSim * 30) - (cloudSim * 0.15) - (windSim * 3.5));
+                if (waveSim >= 1.1) { safetyStatus = "바닷속 보임 저하"; safetyClass = "text-rose-500"; }
+                else { safetyStatus = "물밑이 투명함 (잠수 권장)"; safetyClass = "text-emerald-400"; }
+            } else { 
+                activityScore = Math.round(100 - (dustSim * 0.7) - (cloudSim * 0.08) - (Math.abs(tempSim - 21.5) * 1.6));
+                if (dustSim >= 45) { safetyStatus = "마스크 소지 권장"; safetyClass = "text-amber-400"; }
+                else if (tempSim >= 28.5) { safetyStatus = "한낮 더위 주의"; safetyClass = "text-rose-400"; }
+                else { safetyStatus = "상쾌한 산책 기상"; safetyClass = "text-emerald-400"; }
+            }
+
+            activityScore = Math.max(10, Math.min(100, activityScore));
+
+            document.getElementById('total-score-badge').innerText = `${activityScore}%`;
+            document.getElementById('total-score-status').innerText = activityScore >= 80 ? "최상의 조건" : activityScore >= 60 ? "일반적인 수준" : "안전 조심 권고";
+            document.getElementById('total-score-bar').style.width = `${activityScore}%`;
+
+            document.getElementById('safety-indicator-text').innerText = safetyStatus;
+            document.getElementById('safety-indicator-text').className = `text-xs font-black ${safetyClass}`;
+
+            document.getElementById('loc-quick-desc').innerText = selectedItem.char || "동해안 명품 스팟";
+
+            // ★ 실시간 의상 & 웹수트 매칭 계산기 작동 ★
+            calculateOutfitRecommendation(tempSim, waterTempSim, cloudSim, windSim);
+
+            buildMetricsAndDetails(tempSim, waveSim, windSim, dustSim, waterTempSim, humiSim, cloudSim, region, selectedItem);
+
+            if (currentTab === 4 || currentTab === 5 || currentTab === 6) {
+                document.getElementById('trail-length').innerText = selectedItem.length || "정보 없음";
+                document.getElementById('trail-slope').innerText = `${selectedItem.slope} (소요시간: ${selectedItem.duration})`;
+                document.getElementById('trail-difficulty').innerText = `${selectedItem.difficulty} (${selectedItem.level}자 추천)`;
+                renderElevationChart(selectedItem);
+            }
+
+            document.getElementById('wave-spec-desc').innerText = `파도 높이: ${waveSim}m / 파도 속도 주기: ${region.oceanFeatures.wavePeriod}s`;
+
+            renderTempChart(region, currentTimeIndex);
+            renderWindDustChart(region, currentTimeIndex);
+            buildDecoderGuide(tempSim, waveSim, windSim, dustSim, waterTempSim);
+        }
+
+        // 의상 및 장비 시뮬레이션 엔진
+        function calculateOutfitRecommendation(temp, waterTemp, cloud, wind) {
+            const outfitText = document.getElementById('outfit-recommend-text');
+            const outfitIcon = document.getElementById('outfit-icon');
+
+            if (currentTab <= 3) { // 해양 레저 종류 -> 추천 웹수트 매칭
+                outfitIcon.setAttribute('data-lucide', 'shield');
+                if (waterTemp >= 23) {
+                    outfitText.innerText = `[추천 웹수트] 수온이 충분히 따뜻합니다. 가벼운 '래쉬가드'나 '보드숏(수영팬츠)'만으로도 쾌적하게 물놀이 및 서핑이 가능합니다.`;
+                } else if (waterTemp >= 20) {
+                    outfitText.innerText = `[추천 웹수트] 다소 서늘해질 수 있는 온도입니다. 체온 유지를 위해 상하체가 가벼운 '1~2mm 네오프렌 스프링 웹수트' 장착을 추천합니다.`;
+                } else if (waterTemp >= 16) {
+                    outfitText.innerText = `[추천 웹수트] 냉수대가 발달한 바다 수온입니다. 전신 체온을 감싸주는 두툼한 '3mm 전신 웹수트'와 수중 장갑 착용을 필수 권장합니다.`;
+                } else {
+                    outfitText.innerText = `[추천 웹수트] 동해 바다가 매우 차갑습니다. 극한 잠수 및 체온 동결 방지를 위해 내피를 지닌 최고 단열의 '5mm 기모 전신 수트' 또는 '드라이수트' 착용이 필수적입니다.`;
+                }
+            } else { // 기타 숲, 꽃길, 해안 트래킹 및 야외 수영 시설 -> 추천 옷차림 (우산/양산 소지 요망)
+                outfitIcon.setAttribute('data-lucide', 'shirt');
+                let rainOrSunGuide = "";
+                if (cloud >= 65) {
+                    rainOrSunGuide = "하늘이 다소 흐리니 소나기 대비 '휴대용 우산' 지참을 추천합니다.";
+                } else if (cloud <= 30 && temp >= 24) {
+                    rainOrSunGuide = "햇빛이 매우 강렬하게 내리쬐므로 눈 부심 방지용 선글라스와 자외선 차단용 '햇빛 가림 양산' 소지가 아주 유리합니다.";
+                } else {
+                    rainOrSunGuide = "선크림과 편안한 모자를 소지하시면 트래킹 피로도를 크게 줄일 수 있습니다.";
+                }
+
+                if (temp >= 26) {
+                    outfitText.innerText = `[추천 옷차림] 무더운 여름 날씨입니다. 땀 흡수가 잘 되는 '린넨 셔츠나 가벼운 반팔 차림'이 적절하며, ${rainOrSunGuide}`;
+                } else if (temp >= 17) {
+                    outfitText.innerText = `[추천 옷차림] 활동하기 가장 기분 좋은 날씨입니다. 편안한 '면 티셔츠나 가벼운 남방에 걷기 좋은 가벼운 운동화' 구성을 권장하며, ${rainOrSunGuide}`;
+                } else if (temp >= 10) {
+                    outfitText.innerText = `[추천 옷차림] 선선하고 바람이 부는 날씨입니다. 체온 손실 방지를 위한 '바람막이 아우터나 카디건 외투'가 든든하게 필요하며, ${rainOrSunGuide}`;
+                } else {
+                    outfitText.innerText = `[추천 옷차림] 쌀쌀한 바닷바람이 유입됩니다. 귀와 목을 보호할 수 있는 '바람막이 조끼 혹은 기모 이너웨어 자켓'을 추천하며, ${rainOrSunGuide}`;
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function getHourStateKorean(hourStr) {
+            const h = parseInt(hourStr.split(':')[0]);
+            if (h === 6) return "수평선 일출 타임";
+            if (h === 18) return "낙조 일몰 피크";
+            if (h >= 5 && h < 9) return "상쾌한 아침 기류";
+            if (h >= 9 && h < 17) return "온화하고 밝은 정오";
+            if (h >= 17 && h < 21) return "고즈넉한 붉은 저녁";
+            return "조용히 빛나는 밤";
+        }
+
+        // 시즌 어드바이저 텍스트 결정 알고리즘
+        function updateSeasonGuide(region) {
+            const dateStr = document.getElementById('global-date').value;
+            const month = parseInt(dateStr.split('-')[1]) || 7;
+            
+            let seasonText = "";
+            if (month >= 3 && month <= 5) {
+                seasonText = `🌸 봄바람 화색 시기! ${region.name} 주변 유채꽃, 야생화 해당화 코스의 보행 완주와 KTX 지상역 연결망의 시너지 효과가 탁월합니다.`;
+            } else if (month >= 6 && month <= 8) {
+                seasonText = `🌊 찬란한 여름 은파! 표층 수온이 최대 ${region.oceanFeatures.waterTemp}℃ 가량 도달하여, 실외 안목/대진 서핑과 장호항 잠수 등의 최적 궤도 시기입니다.`;
+            } else if (month >= 9 && month <= 11) {
+                seasonText = `🍁 무릉계곡 단풍 만산홍엽! 산림 내부 대기 습도가 알맞게 낮아지며 피톤치드 확산량이 매우 뛰어나 숲 산책로 완주에 기여하는 아름다운 시기입니다.`;
+            } else {
+                seasonText = `❄️ 영롱한 겨울 파고! 유의파고가 웅장해지고 차가운 풍향 가속으로 장엄한 정동진 노을/일출이 형성되며 가곡 유황 온천 수영 시설을 방문하기 완벽합니다.`;
+            }
+            document.getElementById('season-guide-text').innerText = seasonText;
+        }
+
+        function buildMetricsAndDetails(temp, wave, wind, dust, waterTemp, humi, cloud, region, selectedItem) {
+            const metricsGrid = document.getElementById('metrics-grid');
+            const detailSection = document.getElementById('dynamic-detail-section');
+            const dateStr = document.getElementById('global-date').value;
+
+            let detailHTML = "";
+            document.getElementById('detail-card-title').innerText = `[${selectedItem.name}] 정밀 기상 및 특수 입지 조건`;
+
+            if (currentTab === 1) { 
+                let isOpen = isDateInSeason(dateStr, selectedItem.hasShower ? selectedItem.showerSeason : "없음");
+                let showerStatusHTML = selectedItem.hasShower 
+                    ? `<span class="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded-md border border-emerald-500/20 font-bold">해양공용샤워 개방 (${selectedItem.showerSeason}) → 선택일자 [${isOpen ? "정상운영" : "비개장 폐쇄"}]</span>`
+                    : `<span class="text-xs bg-rose-500/10 text-rose-400 px-2 py-1 rounded-md border border-rose-500/20 font-bold">해변 내 공용샤워 미운영 지대</span>`;
+
+                let campingHTML = "";
+                if (!selectedItem.hasShower && selectedItem.camping) {
+                    const camp = selectedItem.camping;
+                    campingHTML = `
+                        <div class="mt-3 p-3.5 bg-sky-950/40 rounded-xl border border-sky-900/40 space-y-2 col-span-1 md:col-span-2">
+                            <span class="text-[11px] font-bold text-sky-300 block">⛺ 샤워시설 대체 오토캠핑장 연계 정보</span>
+                            <div class="text-xs space-y-1 text-slate-300">
+                                <p>• <strong>인접 오토캠핑장:</strong> ${camp.name} (해변 기준 실 측정 거리 약 ${camp.dist})</p>
+                                <p>• <strong>캠핑 예약 방식:</strong> ${camp.resMethod}</p>
+                                <p>• <strong>최저 이용 가격:</strong> 일별 비수기 주중 기준 <span class="text-emerald-400 font-bold">${camp.minPrice}</span> 비용 발생</p>
+                            </div>
+                            <a href="${camp.link}" target="_blank" class="inline-flex items-center gap-1.5 text-[10px] font-bold bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 rounded-lg mt-1.5 transition-all">
+                                <i data-lucide="home" class="w-3.5 h-3.5"></i> 관련 캠핑장 홈페이지 링크 바로가기
+                            </a>
+                        </div>
+                    `;
+                }
+
+                detailHTML = `
+                    <div class="space-y-2 col-span-1 md:col-span-2">
+                        <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-white text-sm">지리적 물리 특성:</strong> ${selectedItem.char}</p>
+                        <div class="flex flex-wrap gap-2 items-center mt-2">
+                            ${showerStatusHTML}
+                        </div>
+                        ${campingHTML}
+                    </div>
+                `;
+            } else if (currentTab === 2) { 
+                detailHTML = `
+                    <div class="space-y-2 col-span-1 md:col-span-2">
+                        <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-white text-sm">서핑장 특성:</strong> ${selectedItem.char}</p>
+                        <div class="mt-3 p-3 bg-teal-950/30 rounded-xl border border-teal-900/40 space-y-1">
+                            <span class="text-[11px] font-bold text-teal-300 block">🏄 서핑 수트 안심 진입 전용 입구 주행 최적 위치</span>
+                            <p class="text-xs text-slate-300 leading-normal">• <strong>안전 출입 경로:</strong> ${selectedItem.entryLocation}</p>
+                        </div>
+                    </div>
+                `;
+            } else if (currentTab === 3) { 
+                let isOpen = isDateInSeason(dateStr, selectedItem.showerSeason);
+                detailHTML = `
+                    <div class="space-y-2 col-span-1 md:col-span-2">
+                        <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-white text-sm">해저 수계 성상:</strong> ${selectedItem.char}</p>
+                        <div class="flex gap-2 items-center mt-2">
+                            <span class="text-xs bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-md border border-indigo-500/20 font-bold">
+                                다이빙 안전 전용 공용샤워 (${selectedItem.showerSeason}) → 선택일자 [${isOpen ? "개방 운영" : "미개방 폐쇄"}]
+                            </span>
+                        </div>
+                    </div>
+                `;
+            } else if (currentTab === 4 || currentTab === 5 || currentTab === 6) { 
+                detailHTML = `
+                    <div class="space-y-2 col-span-1 md:col-span-2">
+                        <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-white text-sm">트래킹 요약:</strong> ${selectedItem.name} 코스의 평균 경사도는 <span class="text-sky-300 font-bold">${selectedItem.slope}</span>이며, 통상적 도보 완주에 약 <span class="text-emerald-400 font-bold">${selectedItem.duration}</span> 가량 소요됩니다.</p>
+                        <div class="flex gap-2 items-center mt-1">
+                            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-bold">등고난이도: ${selectedItem.difficulty}</span>
+                            <span class="text-xs bg-sky-500/10 text-sky-400 px-2 py-0.5 rounded border border-sky-500/20 font-bold">${selectedItem.level}자 추천형</span>
+                        </div>
+                    </div>
+                `;
+            } else if (currentTab === 7) { 
+                detailHTML = `
+                    <div class="space-y-2 col-span-1 md:col-span-2">
+                        <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-white text-sm">시설 핵심 특성:</strong> ${selectedItem.char}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+                            <div class="p-3 bg-slate-900/90 rounded-xl border border-slate-800 space-y-1">
+                                <span class="text-[10px] text-slate-400 block">성인 할인전 기본 이용료 (정상 요금 기준)</span>
+                                <span class="text-xs text-white font-extrabold">${selectedItem.normalPrice}</span>
+                            </div>
+                            <div class="p-3 bg-slate-900/90 rounded-xl border border-slate-800 space-y-1">
+                                <span class="text-[10px] text-slate-400 block">게이트 주차장 진입로 입구 전용 가이드</span>
+                                <span class="text-[11px] text-slate-300 font-medium leading-tight block">${selectedItem.parkingEntry}</span>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                            <a href="${selectedItem.bookingLink}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl transition-all">
+                                <i data-lucide="external-link" class="w-4 h-4"></i> 아쿠아 시설 홈페이지 링크 바로가기
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
+
+            detailSection.innerHTML = detailHTML;
+
+            // 계측기 8개 지표 갱신
+            let metrics = [];
+            if (currentTab <= 3) { 
+                metrics = [
+                    { label: "대기 기온", value: `${temp} ℃`, icon: "thermometer", color: "text-rose-400", desc: "체감 실외 기온" },
+                    { label: "바다 물 온도", value: `${waterTemp} ℃`, icon: "droplets", color: "text-sky-400", desc: "해수 표층 수온" },
+                    { label: "파도 크기(높이)", value: `${wave} m`, icon: "waves", color: "text-blue-400", desc: "연안 기하 평균 파고" },
+                    { label: "바람 세기와 방향", value: `${wind} m/s`, icon: "wind", color: "text-teal-400", desc: "바람 가속 속도" },
+                    { label: "미세먼지 상태", value: `${dust} ㎍/㎥`, icon: "eye", color: "text-emerald-400", desc: dust < 30 ? "대기 맑고 쾌적함" : "약간 뿌연 시야" },
+                    { label: "대기 수분도", value: `${humi} %`, icon: "cloud-rain", color: "text-indigo-400", desc: "상대 수증기 함량" },
+                    { label: "구름 가림율", value: `${cloud} %`, icon: "cloud", color: "text-slate-400", desc: "하늘구름 그림자 밀도" },
+                    { label: "조석 안정기", value: region.tides, icon: "anchor", color: "text-amber-400", desc: "간만 안정성 평가" }
+                ];
+            } else { 
+                metrics = [
+                    { label: "평균 경사도", value: selectedItem.slope || "평탄", icon: "mountain", color: "text-emerald-400", desc: "코스 경사 각도" },
+                    { label: "예상 소요 시간", value: selectedItem.duration || "미정", icon: "hourglass", color: "text-sky-400", desc: "편도 완주 기준" },
+                    { label: "체감 대기 온도", value: `${temp} ℃`, icon: "thermometer", color: "text-rose-400", desc: "실외 야외 기온" },
+                    { label: "바람 세기", value: `${wind} m/s`, icon: "wind", color: "text-teal-400", desc: "수풀 사이 기류 강도" },
+                    { label: "미세먼지 상태", value: `${dust} ㎍/㎥`, icon: "eye", color: "text-teal-400", desc: dust < 30 ? "청정 숲속 숨결" : "보통 대기 수준" },
+                    { label: "산림 수분 습도", value: `${humi} %`, icon: "droplet", color: "text-indigo-400", desc: "숲 내부 수분 지표" },
+                    { label: "햇빛 차단율", value: `${cloud} %`, icon: "cloud", color: "text-slate-400", desc: "구름 가림 음영 효과" },
+                    { label: "해안 조류 안정기", value: region.tides, icon: "anchor", color: "text-amber-400", desc: "바닷바람 영향 진단" }
+                ];
+            }
+
+            metricsGrid.innerHTML = "";
+            metrics.forEach(m => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700/80 hover:bg-slate-900 transition-all";
+                itemDiv.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] text-slate-400 font-extrabold tracking-wider truncate uppercase">${m.label}</span>
+                        <i data-lucide="${m.icon}" class="w-4 h-4 ${m.color}"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm font-black text-white block truncate">${m.value}</span>
+                        <span class="text-[9px] text-slate-500 block mt-0.5 truncate">${m.desc}</span>
+                    </div>
+                `;
+                metricsGrid.appendChild(itemDiv);
+            });
+
+            lucide.createIcons();
+        }
+
+        // 특정 날짜 시즌 부합 판별
+        function isDateInSeason(targetDateStr, seasonStr) {
+            if (seasonStr === "없음") return false;
+            try {
+                const parts = seasonStr.split(" - ");
+                if (parts.length !== 2) return true; 
+
+                const [startM, startD] = parts[0].split("/").map(Number);
+                const [endM, endD] = parts[1].split("/").map(Number);
+
+                const tDate = new Date(targetDateStr);
+                const tYear = tDate.getFullYear();
+
+                const startDate = new Date(tYear, startM - 1, startD);
+                const endDate = new Date(tYear, endM - 1, endD);
+
+                return tDate >= startDate && tDate <= endDate;
+            } catch (e) {
+                return true; 
+            }
+        }
+
+        // ★ 수치 설명 용어를 극대 단순화한 직관적 디코더 가이드 (Decoder Guide) ★
+        function buildDecoderGuide(temp, wave, wind, dust, waterTemp) {
+            const container = document.getElementById('decoder-container');
+            const dateStr = document.getElementById('global-date').value;
+            const month = parseInt(dateStr.split('-')[1]) || 7;
+
+            let seasonWord = "여름";
+            if (month >= 3 && month <= 5) seasonWord = "봄";
+            else if (month >= 9 && month <= 11) seasonWord = "가을";
+            else if (month < 3 || month > 11) seasonWord = "겨울";
+
+            // 1. 파도 크기 해설
+            let waveDec = "";
+            if (wave <= 0.6) {
+                waveDec = `잔물결만 살포시 일어나는 상태로, 어린아이를 동반한 해변 수영과 안전한 스노클링을 즐기기에 매우 안전합니다.`;
+            } else if (wave <= 1.2) {
+                waveDec = `적절하고 예쁜 파도가 계속 밀려옵니다. 서핑을 타거나 물놀이할 때 몸을 띄워 재미있게 즐기기 좋은 상태입니다.`;
+            } else {
+                waveDec = `바다 물살이 매우 거세고 위험합니다. 물 아래 소용돌이가 생길 수 있으니 입수를 멈추고 모래사장에서 휴식하세요.`;
+            }
+
+            // 2. 바다 물 온도 해설
+            let waterDec = "";
+            if (waterTemp >= 21) {
+                waterDec = `시원하고 안락하게 물놀이를 즐길 수 있는 이상적인 온도입니다. 오랜 시간 물에 머물러도 체온이 잘 보존됩니다.`;
+            } else if (waterTemp >= 16) {
+                waterDec = `처음 바다에 들어설 때 서늘하게 느껴지는 온도입니다. 전신 체온을 지켜줄 수 있는 긴팔이나 얇은 슈트를 추천합니다.`;
+            } else {
+                waterDec = `바닷물이 꽁꽁 얼어붙을 듯 차갑습니다. 이 온도에서는 오랜 수영이 힘드니 단열 효과가 뛰어난 전문 잠수복이 꼭 필요합니다.`;
+            }
+
+            // 3. 바람 세기 해설
+            let windDec = "";
+            if (wind <= 3.2) {
+                windDec = `산들산들 부는 부드러운 바람으로 걷거나 물가에서 쉴 때 기분 좋게 땀을 식혀주는 포근한 공기 흐름입니다.`;
+            } else if (wind <= 7.0) {
+                windDec = `바람이 세차게 밀려옵니다. 서핑 돛을 띄우기에 아주 환상적이지만, 트래킹 시 모자가 바람에 날아가지 않게 주의하세요.`;
+            } else {
+                windDec = `강력한 돌풍이 부는 거친 상태입니다. 나무가 심하게 흔들리고 흩날릴 수 있으니 해안 언덕이나 데크로드는 우회하는 것을 권고합니다.`;
+            }
+
+            // 4. 미세먼지 상태 해설
+            let dustDec = "";
+            if (dust <= 20) {
+                dustDec = `공기가 대단히 맑고 투명합니다. 시야가 확 트여 아주 멀리 있는 바다 수평선과 기암괴석까지 생생하게 조망할 수 있습니다.`;
+            } else if (dust <= 45) {
+                dustDec = `약간의 대기 흐림이 있지만 야외에서 산책하거나 수영하는 데에는 아무런 걱정 없이 신나게 즐길 수 있는 정상 상태입니다.`;
+            } else {
+                dustDec = `공기 질이 저하되어 시야가 뿌옇습니다. 바깥 트래킹보다는 온천탕 수영장 등 실내 레저 시설로 일정을 꾸며 보시는 것을 추천합니다.`;
+            }
+
+            container.innerHTML = `
+                <div class="p-4 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-1">
+                    <span class="font-bold text-sky-400 flex items-center gap-1.5">
+                        🌊 파도 크기 (파도 높이)
+                    </span>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">${waveDec}</p>
+                    <span class="text-[9px] text-slate-500 block">선택 시간대 수치: ${wave}m</span>
+                </div>
+                <div class="p-4 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-1">
+                    <span class="font-bold text-teal-300 flex items-center gap-1.5">
+                        🌡️ 바다 물 온도
+                    </span>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">${waterDec}</p>
+                    <span class="text-[9px] text-slate-500 block">선택 일자 예측 수온: ${waterTemp}℃ (${seasonWord})</span>
+                </div>
+                <div class="p-4 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-1">
+                    <span class="font-bold text-rose-400 flex items-center gap-1.5">
+                        🍃 바람 세기와 방향
+                    </span>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">${windDec}</p>
+                    <span class="text-[9px] text-slate-500 block">현재 바람 세기: ${wind} m/s</span>
+                </div>
+                <div class="p-4 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-1">
+                    <span class="font-bold text-emerald-400 flex items-center gap-1.5">
+                        🌫️ 미세먼지 맑음도
+                    </span>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">${dustDec}</p>
+                    <span class="text-[9px] text-slate-500 block">공기 오염 지수: ${dust} ㎍/㎥</span>
+                </div>
+            `;
+        }
+
+        // 그래프 1: 기온 및 표층수온 12시간 변화
+        function renderTempChart(region, activeIndex) {
+            const ctx = document.getElementById('tempChart').getContext('2d');
+            const labels = TIME_FACTORS.map(f => f.hour);
+            const tempData = TIME_FACTORS.map(f => Math.round((region.baseTemp + f.tempOffset) * 10) / 10);
+            const oceanTempData = TIME_FACTORS.map(f => Math.round((region.oceanFeatures.waterTemp + (f.tempOffset * 0.45)) * 10) / 10);
+
+            if (tempChartInstance) {
+                tempChartInstance.destroy();
+            }
+
+            const pointRadius = labels.map((_, idx) => idx === activeIndex ? 6 : 2);
+            const pointBg = labels.map((_, idx) => idx === activeIndex ? '#f43f5e' : '#38bdf8');
+
+            tempChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: '대기 온도 (℃)',
+                            data: tempData,
+                            borderColor: '#f43f5e',
+                            backgroundColor: 'rgba(244,63,94,0.03)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: pointRadius,
+                            pointBackgroundColor: pointBg
+                        },
+                        {
+                            label: '표층 수온 (℃)',
+                            data: oceanTempData,
+                            borderColor: '#0284c7',
+                            backgroundColor: 'rgba(2,132,199,0.03)',
+                            borderWidth: 1.5,
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 8 } } },
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 8 } }, min: 5, max: 35 }
+                    }
+                }
+            });
+        }
+
+        // 그래프 2: 실시간 풍속 & 초미세먼지 변화
+        function renderWindDustChart(region, activeIndex) {
+            const ctx = document.getElementById('windDustChart').getContext('2d');
+            const labels = TIME_FACTORS.map(f => f.hour);
+            const windData = TIME_FACTORS.map(f => Math.round((region.oceanFeatures.windSpeed * f.windOffset) * 10) / 10);
+            const dustData = TIME_FACTORS.map(f => Math.round(region.oceanFeatures.microDust * f.dustOffset));
+
+            if (windDustChartInstance) {
+                windDustChartInstance.destroy();
+            }
+
+            const pointRadius = labels.map((_, idx) => idx === activeIndex ? 6 : 2);
+            const pointBg = labels.map((_, idx) => idx === activeIndex ? '#f43f5e' : '#10b981');
+
+            windDustChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: '풍속 (m/s)',
+                            data: windData,
+                            borderColor: '#14b8a6',
+                            backgroundColor: 'rgba(20,184,166,0.03)',
+                            borderWidth: 1.8,
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: pointRadius,
+                            pointBackgroundColor: pointBg,
+                            yAxisID: 'yWind'
+                        },
+                        {
+                            label: '초미세먼지',
+                            data: dustData,
+                            borderColor: '#a855f7',
+                            backgroundColor: 'rgba(168,85,247,0.03)',
+                            borderWidth: 1.5,
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: 2,
+                            yAxisID: 'yDust'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 8 } } },
+                        yWind: {
+                            type: 'linear',
+                            position: 'left',
+                            grid: { color: '#14b8a6' },
+                            ticks: { color: '#14b8a6', font: { size: 8 } },
+                            min: 0,
+                            max: 10
+                        },
+                        yDust: {
+                            type: 'linear',
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: '#a855f7', font: { size: 8 } },
+                            min: 0,
+                            max: 70
+                        }
+                    }
+                }
+            });
+        }
+
+        // 산책 코스 종단 고도 분석표 (꺾은선)
+        function renderElevationChart(trailInfo) {
+            const ctx = document.getElementById('elevationChart').getContext('2d');
+            const elevPoints = trailInfo.elevData || [5, 10, 15, 8, 12, 14, 6, 2];
+            const labels = ["시작", "1/7", "2/7", "중간", "4/7", "5/7", "6/7", "도착"];
+
+            if (elevationChartInstance) {
+                elevationChartInstance.destroy();
+            }
+
+            elevationChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: elevPoints,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 8 } } },
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 8 } } }
+                    }
+                }
+            });
+        }
+
+        // 하이브리드 애니메이터 (물방울 파도 / 바람에 따라 춤추는 나뭇잎 물리 시뮬레이션)
+        function initWaveCanvas() {
+            const canvas = document.getElementById('wave-canvas');
+            const ctx = canvas.getContext('2d');
+            let angle = 0;
+
+            // 나뭇잎 입자 상태값 배열 정의 (Trail 탭 전환용)
+            const leaves = [];
+            for (let i = 0; i < 15; i++) {
+                leaves.push({
+                    x: Math.random() * 250,
+                    y: Math.random() * 60 + 20,
+                    size: Math.random() * 6 + 4,
+                    speedY: Math.random() * 0.4 - 0.2,
+                    angle: Math.random() * Math.PI,
+                    swingSpeed: Math.random() * 0.05 + 0.02
+                });
+            }
+
+            function draw() {
+                if (!canvas) return;
+                const width = canvas.clientWidth;
+                const height = canvas.clientHeight;
+                if (canvas.width !== width || canvas.height !== height) {
+                    canvas.width = width;
+                    canvas.height = height;
+                }
+
+                ctx.clearRect(0, 0, width, height);
+
+                const region = REGION_DATA[currentRegion];
+                const factor = TIME_FACTORS[currentTimeIndex];
+                const waveHeightValue = region.oceanFeatures.waveHeight * factor.waveOffset;
+                const windSpeedValue = region.oceanFeatures.windSpeed * factor.windOffset;
+
+                // 탭 번호가 1, 2, 3 이면 "수영 파도" 렌더링
+                if (currentTab <= 3) {
+                    // 레이어 1
+                    ctx.fillStyle = "rgba(3, 105, 161, 0.4)";
+                    ctx.beginPath();
+                    ctx.moveTo(0, height);
+                    for (let x = 0; x <= width; x += 10) {
+                        const amplitude = waveHeightValue * 10;
+                        const wavelength = 70;
+                        const y = height * 0.5 + Math.sin((x / wavelength) + angle) * amplitude;
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.lineTo(width, height);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // 레이어 2
+                    ctx.fillStyle = "rgba(14, 116, 144, 0.6)";
+                    ctx.beginPath();
+                    ctx.moveTo(0, height);
+                    for (let x = 0; x <= width; x += 10) {
+                        const amplitude = waveHeightValue * 12;
+                        const wavelength = 50;
+                        const y = height * 0.6 + Math.cos((x / wavelength) - angle * 1.1) * amplitude;
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.lineTo(width, height);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    const speedFactor = 0.02 + (1 / (region.oceanFeatures.wavePeriod || 6.0)) * 0.08;
+                    angle += speedFactor;
+
+                } else {
+                    // 탭 번호가 4, 5, 6, 7 이면 "바람에 흔들리는 멋진 나뭇잎" 렌더링
+                    // 왼쪽 상단에 흔들리는 나무줄기 하나 묘사
+                    ctx.strokeStyle = "rgba(120, 113, 108, 0.5)";
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    // 풍속에 비례해서 흔들림 조율
+                    const trunkSway = Math.sin(angle) * (windSpeedValue * 1.5);
+                    ctx.quadraticCurveTo(30 + trunkSway, 40, 5, 90);
+                    ctx.stroke();
+
+                    // 흔들리는 메인 잎사귀 뭉치
+                    ctx.fillStyle = "rgba(16, 185, 129, 0.4)";
+                    ctx.beginPath();
+                    ctx.arc(30 + trunkSway, 40, 22, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 바람 타고 화면 왼쪽에서 오른쪽으로 날아가는 15개 잎사귀 파티클 시스템
+                    leaves.forEach(leaf => {
+                        // 바람 세기에 따라 날아가는 x속도 결정
+                        const leafWindSpeed = windSpeedValue * 0.6;
+                        leaf.x += leafWindSpeed + 0.3;
+                        leaf.y += leaf.speedY + Math.sin(angle + leaf.angle) * 0.2;
+                        leaf.angle += leaf.swingSpeed;
+
+                        // 화면 밖으로 나가면 왼쪽으로 리셋
+                        if (leaf.x > width + 10) {
+                            leaf.x = -10;
+                            leaf.y = Math.random() * (height - 30) + 15;
+                        }
+
+                        ctx.save();
+                        ctx.translate(leaf.x, leaf.y);
+                        ctx.rotate(leaf.angle);
+                        
+                        // 봄/가을 계절에 따라 나뭇잎 색 변동
+                        const dateStr = document.getElementById('global-date').value;
+                        const month = parseInt(dateStr.split('-')[1]) || 7;
+                        if (month >= 9 && month <= 11) {
+                            ctx.fillStyle = "rgba(239, 140, 47, 0.75)"; // 가을 주황색 단풍잎
+                        } else {
+                            ctx.fillStyle = "rgba(52, 211, 153, 0.75)"; // 봄/여름 푸른 초록잎
+                        }
+
+                        // 나뭇잎 보양 드로잉 (Bezier)
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.quadraticCurveTo(leaf.size / 2, -leaf.size / 2, leaf.size, 0);
+                        ctx.quadraticCurveTo(leaf.size / 2, leaf.size / 2, 0, 0);
+                        ctx.fill();
+                        ctx.restore();
+                    });
+
+                    // 바람 흔들림 루프 주기 가속
+                    angle += 0.01 + (windSpeedValue * 0.008);
+                }
+
+                waveAnimationId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+    </script>
+</body>
+</html>
